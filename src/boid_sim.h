@@ -16,6 +16,9 @@ typedef struct BoidSim {
     size_t boidCapacity;
     size_t boidCount;
     size_t resizeChunkSize;
+
+    float goalX;
+    float goalY;
 } BoidSim;
 
 Boid BoidInit(float x, float y);
