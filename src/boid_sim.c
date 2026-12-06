@@ -151,7 +151,7 @@ void TickBoid(BoidSim * sim, size_t index)
     const float BOID_GOAL_ACC = 0.25f;
     const float BOID_SEPERATION_ACC = 5.0f;
     const float BOID_MIMIC_ACC = 5.0f;
-    const float BOID_NEARBY_RADIUS = 100.0f;
+    const float BOID_NEARBY_RADIUS = 500.0f;
     const float BOID_MAX_V = 10.0f;
 
     float goalDx = sim->goalX - sim->boids[index].x;
