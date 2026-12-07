@@ -7,8 +7,6 @@
 
 /* unexposed functions */
 
-void TickBoid(BoidSim * sim, size_t index);
-
 void AccelerateBoid(
         Boid * boid,
         float targetDx,
@@ -17,13 +15,34 @@ void AccelerateBoid(
         float maxVelocity
         );
 
+void SteerBoidTowardsPoint(
+        Boid * boid,
+        float targetX,
+        float targetY,
+        float maxR,
+        float maxDr,
+        float maxDTheta
+        );
+
+void SteerBoidAwayFromPoint(
+        Boid * boid,
+        float targetX,
+        float targetY,
+        float maxR,
+        float maxDr,
+        float maxDTheta
+        );
+
 float BoidDist(Boid one, Boid two);
 
 /* unexposed functions end */
 
 /* macros */
 
-#define NORMALIZE(x, y) {float l=sqrtf(x*x+y*y);if(l!=0.0f){x/=l;y/=l;}};
+#define NORMALIZE(x, y) {float l=sqrtf(x*x+y*y);if(l!=0.0f){x/=l;y/=l;}}
+
+// move v towards t, with a maximum change of m
+#define MOVE_F(v,t,m) {if(fabsf(v-t)<m)v=t;else if(v>t)v-=m;else v+=m;}
 
 /* macros end */
 
@@ -64,8 +83,9 @@ void BoidSimTick(float dt, BoidSim * sim)
             index = sim->boidLookup[i]
         )
     {
-        sim->boids[index].x += sim->boids[index].dx * dt;
-        sim->boids[index].y += sim->boids[index].dy * dt;
+        Boid boid = sim->boids[index];
+        sim->boids[index].x += (boid.dx + cosf(boid.theta) * boid.r) * dt;
+        sim->boids[index].y += (boid.dy + sinf(boid.theta) * boid.r) * dt;
     }
 
     // calculate new direction vecs
@@ -75,7 +95,33 @@ void BoidSimTick(float dt, BoidSim * sim)
             index = sim->boidLookup[i]
         )
     {
-        TickBoid(sim, index);
+        SteerBoidTowardsPoint(
+                sim->boids + index,
+                sim->goalX,
+                sim->goalY,
+                5.0f,
+                0.1f,
+                0.1f);
+
+        for (
+                size_t j = 0, jndex = sim->boidLookup[0];
+                j < sim->boidCount; j++,
+                jndex = sim->boidLookup[j]
+            )
+        {
+            if (index == jndex) continue;
+
+            if (BoidDist(sim->boids[index], sim->boids[jndex]) < 25.0f)
+            {
+                SteerBoidAwayFromPoint(
+                        sim->boids + index,
+                        sim->boids[jndex].x,
+                        sim->boids[jndex].y,
+                        5.0f,
+                        0.005f,
+                        0.005f);
+            }
+        }
     }
 }
 
@@ -145,83 +191,6 @@ void SetBoid(BoidSim * sim, size_t lookUpId, Boid boid)
 
 /* unexposed function defs */
 
-void TickBoid(BoidSim * sim, size_t index)
-{
-
-    const float BOID_GOAL_ACC = 0.25f;
-    const float BOID_SEPERATION_ACC = 5.0f;
-    const float BOID_MIMIC_ACC = 5.0f;
-    const float BOID_NEARBY_RADIUS = 500.0f;
-    const float BOID_MAX_V = 10.0f;
-
-    float goalDx = sim->goalX - sim->boids[index].x;
-    float goalDy = sim->goalY - sim->boids[index].y;
-
-    AccelerateBoid(
-            sim->boids+index,
-            goalDx,
-            goalDy,
-            BOID_GOAL_ACC,
-            BOID_MAX_V);
-
-    float avoidDx = 0.0f;
-    float avoidDy = 0.0f;
-
-    float mimicDx = 0.0f;
-    float mimicDy = 0.0f;
-
-    for (
-            size_t i = 0, jndex = sim->boidLookup[0];
-            i < sim->boidCount; i++,
-            jndex = sim->boidLookup[i]
-        )
-    {
-        if (index == jndex) continue;
-        
-        Boid other = sim->boids[jndex];
-        float dist = BoidDist(sim->boids[index], other);
-
-        if (dist > BOID_NEARBY_RADIUS && dist != 0.0f)
-        {
-            float dx = sim->boids[index].x - other.x;
-            float dy = sim->boids[index].y - other.y;
-
-            NORMALIZE(dx, dy);
-
-            dx /= dist;
-            dy /= dist;
-
-            mimicDx += other.dx;
-            mimicDy += other.dy;
-        }
-    }
-
-    if (avoidDx != 0.0f || avoidDy != 0.0f)
-    {
-        NORMALIZE(avoidDx, avoidDy);
-        avoidDx *= BOID_MAX_V;
-        avoidDy *= BOID_MAX_V;
-
-        NORMALIZE(mimicDx, mimicDy);
-        mimicDx *= BOID_MAX_V;
-        mimicDy *= BOID_MAX_V;
-
-        AccelerateBoid(
-                sim->boids+index,
-                avoidDx,
-                avoidDy,
-                BOID_SEPERATION_ACC,
-                BOID_MAX_V);
-
-        AccelerateBoid(
-                sim->boids+index,
-                mimicDx,
-                mimicDy,
-                BOID_MIMIC_ACC,
-                BOID_MAX_V);
-    }
-}
-
 void AccelerateBoid(
         Boid * boid,
         float targetDx,
@@ -257,6 +226,78 @@ float BoidDist(Boid one, Boid two)
     float xDist = one.x - two.x;
     float yDist = one.y - two.y;
     return sqrtf(xDist * xDist + yDist * yDist);
+}
+
+void SteerBoidTowardsPoint(
+        Boid * boid,
+        float targetX,
+        float targetY,
+        float maxR,
+        float maxDr,
+        float maxDTheta
+        )
+{
+    float diffX = targetX - boid->x;
+    float diffY = targetY - boid->y;
+
+    NORMALIZE(diffX, diffY);
+
+    float targetTheta = atan2f(diffY, diffX);
+
+    if (fabsf(targetTheta-boid->theta) > 3.1415926f)
+    {
+        if (targetTheta < boid->theta) targetTheta += 3.1415926f * 2;
+        else boid->theta += 3.1415926f * 2;
+    }
+
+    MOVE_F(boid->theta, targetTheta, maxDTheta);
+
+    if (boid->theta > 3.1415926f) boid->theta -= 3.1415926f * 2;
+    else if (boid->theta < -3.1415926f) boid->theta += 3.1415926f * 2;
+
+    float targetR = sinf(boid->theta) * diffY + sinf(boid->theta) * diffX;
+
+    targetR *= maxR;
+
+    targetR = maxR;
+
+    MOVE_F(boid->r, targetR, maxDr);
+}
+
+void SteerBoidAwayFromPoint(
+        Boid * boid,
+        float targetX,
+        float targetY,
+        float maxR,
+        float maxDr,
+        float maxDTheta
+        )
+{
+    float diffX = boid->x - targetX;
+    float diffY = boid->y - targetY;
+
+    NORMALIZE(diffX, diffY);
+
+    float targetTheta = atan2f(diffY, diffX);
+
+    if (fabsf(targetTheta-boid->theta) > 3.1415926f)
+    {
+        if (targetTheta < boid->theta) targetTheta += 3.1415926f * 2;
+        else boid->theta += 3.1415926f * 2;
+    }
+
+    MOVE_F(boid->theta, targetTheta, maxDTheta);
+
+    if (boid->theta > 3.1415926f) boid->theta -= 3.1415926f * 2;
+    else if (boid->theta < -3.1415926f) boid->theta += 3.1415926f * 2;
+
+    float targetR = sinf(boid->theta) * diffY + sinf(boid->theta) * diffX;
+
+    targetR *= maxR;
+
+    targetR = maxR;
+
+    MOVE_F(boid->r, targetR, maxDr);
 }
 
 /* unexposed function defs end */

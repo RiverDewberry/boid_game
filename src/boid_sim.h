@@ -4,10 +4,12 @@
 #include <stddef.h>
 
 typedef struct Boid {
-    float x;
-    float y;
-    float dx;
-    float dy;
+    float x; // x position
+    float y; // y position
+    float dx; // change in x
+    float dy; // change in y
+    float theta; // angle currently facing
+    float r; // speed in direction of theta
 } Boid;
 
 typedef struct BoidSim {
