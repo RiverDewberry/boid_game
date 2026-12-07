@@ -9,6 +9,7 @@ typedef struct Boid {
     float dx; // change in x
     float dy; // change in y
     float theta; // angle currently facing
+    float oldTheta; // angle previously facing
     float r; // speed in direction of theta
 } Boid;
 
