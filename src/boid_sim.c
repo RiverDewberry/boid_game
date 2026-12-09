@@ -1,4 +1,5 @@
 #include "boid_sim.h"
+#include <raylib.h>
 
 #include <err.h>
 #include <stddef.h>
@@ -89,6 +90,7 @@ void BoidSimRun(float dt, float tickSpeed, float * totalTime, BoidSim * sim);
 
 void BoidSimTick(float dt, BoidSim * sim)
 {
+
     // apply direction vecs
     for (
             size_t i = 0, index = sim->boidLookup[0];
@@ -96,10 +98,14 @@ void BoidSimTick(float dt, BoidSim * sim)
             index = sim->boidLookup[i]
         )
     {
+        if(IsKeyDown(KEY_A)) MOVE_F(sim->boids[index].r, 20.0f, 0.1f);
+
         Boid boid = sim->boids[index];
         sim->boids[index].x += (boid.dx + cosf(boid.theta) * boid.r) * dt;
         sim->boids[index].y += (boid.dy + sinf(boid.theta) * boid.r) * dt;
     }
+
+    if(IsKeyDown(KEY_A)) return;
 
     for (
             size_t i = 0, index = sim->boidLookup[0];

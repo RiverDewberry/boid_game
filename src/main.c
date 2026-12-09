@@ -12,7 +12,7 @@ void DrawBoids(BoidSim * sim)
         size_t index = sim->boidLookup[i];
         Boid boid = sim->boids[index];
 
-        DrawCircle(boid.x, boid.y, 5, RED);
+        DrawCircle(boid.x/2.0f, boid.y/2.0f, 5, RED);
     }
 }
 
@@ -28,7 +28,7 @@ int main(int argc, char ** argv)
     GameScreen screen = IN_GAME;
     GameState state;
 
-    BoidSim testSim = BoidSimInit(32, 16);
+    BoidSim testSim = BoidSimInit(1024, 512);
 
     while (!WindowShouldClose())
     {
@@ -37,12 +37,13 @@ int main(int argc, char ** argv)
 
         if (IsMouseButtonDown(MOUSE_LEFT_BUTTON))
         {
-            Boid newBoid = BoidInit(GetMouseX(), GetMouseY());
+            Boid newBoid = BoidInit(GetMouseX() * 2, GetMouseY() * 2);
             AddBoid(&testSim, newBoid);
+//            printf("%lu\n", testSim.boidCount);
         }
 
-        testSim.goalX = GetMouseX();
-        testSim.goalY = GetMouseY();
+        testSim.goalX = GetMouseX() * 2;
+        testSim.goalY = GetMouseY() * 2;
         
         BoidSimTick(1.0f, &testSim);
         DrawBoids(&testSim);
