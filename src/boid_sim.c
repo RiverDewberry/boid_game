@@ -62,7 +62,13 @@ float BoidDist(Boid one, Boid two);
 
 Boid BoidInit(float x, float y)
 {
-    return (Boid) {.x = x, .y = y, .dx = 0.0f, .dy = 0.0f, .theta = 0.0f, .r = 0.0f};
+    return (Boid) {
+        .x = x,
+        .y = y,
+        .dx = 0.0f,
+        .dy = 0.0f,
+        .r = 0.0f,
+        .theta = (float) ((float)rand()/(float)(RAND_MAX/3.141592f))*2.0f - 3.141592f};
 }
 
 BoidSim BoidSimInit(size_t initalCapacity, size_t resizeChunkSize)
@@ -159,7 +165,7 @@ void BoidSimTick(float dt, BoidSim * sim)
                         sim->boids[jndex].x,
                         sim->boids[jndex].y,
                         5.0f,
-                        0.02f * 25.0f / fmaxf(dist, 1.0f),
+                        0.0f,
                         0.02f * 25.0f / fmaxf(dist, 1.0f));
             }
 
