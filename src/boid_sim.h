@@ -16,6 +16,7 @@ typedef struct Boid {
 typedef struct BoidSim {
     Boid * boids;
     size_t * boidLookup;
+    size_t * boidLookupInverse;
     size_t boidCapacity;
     size_t boidCount;
     size_t resizeChunkSize;
@@ -31,9 +32,8 @@ void BoidSimRun(float dt, float tickSpeed, float * totalTime, BoidSim * sim);
 void BoidSimTick(float dt, BoidSim * sim);
 void BoidSimDeinit(BoidSim sim);
 
-size_t AddBoid(BoidSim * sim, Boid boid);
-void RemoveBoid(BoidSim * sim, size_t lookUpId);
-Boid GetBoid(BoidSim sim, size_t lookUpId);
-void SetBoid(BoidSim * sim, size_t lookUpId, Boid boid);
+Boid * AddBoid(BoidSim * sim, Boid boid);
+void RemoveBoid(BoidSim * sim, Boid * boid);
+void RemoveBoidWithLookup(BoidSim * sim, size_t lookUpIndex);
 
 #endif

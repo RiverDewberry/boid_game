@@ -4,14 +4,20 @@
 #include "boid_sim.h"
 
 typedef enum GameScreen {
-    IN_GAME
+    MAIN_MENU,
+    IN_GAME,
+    IN_GAME_PAUSED,
 } GameScreen;
 
 typedef struct GameState {
+    GameScreen screen;
     BoidSim boids;
 } GameState;
 
 GameState GameStateInit();
 void GameStateDeinit(GameState * gameState);
+
+void TickGameState(GameState * gameState);
+void DrawGameState(GameState gameState);
 
 #endif

@@ -76,14 +76,20 @@ BoidSim BoidSimInit(size_t initalCapacity, size_t resizeChunkSize)
     BoidSim retval;
     retval.boids = malloc(sizeof(Boid) * initalCapacity);
     retval.boidLookup = malloc(sizeof(size_t) * initalCapacity);
+    retval.boidLookupInverse = malloc(sizeof(size_t) * initalCapacity);
 
-    if (retval.boids == NULL || retval.boidLookup == NULL) err(
-            EXIT_FAILURE,
-            "BoidSim failed to init with .boidCapacity = %lu\n",
-            initalCapacity
-       );
+    if (
+            retval.boids == NULL ||
+            retval.boidLookup == NULL ||
+            retval.boidLookupInverse == NULL
+       ) err(
+           EXIT_FAILURE,
+           "BoidSim failed to init with .boidCapacity = %lu\n",
+           initalCapacity
+           );
 
     for (size_t i = 0; i < initalCapacity; i++) retval.boidLookup[i] = i;
+    for (size_t i = 0; i < initalCapacity; i++) retval.boidLookupInverse[i] = i;
 
     retval.boidCapacity = initalCapacity;
     retval.boidCount = 0;
@@ -104,14 +110,10 @@ void BoidSimTick(float dt, BoidSim * sim)
             index = sim->boidLookup[i]
         )
     {
-        if(IsKeyDown(KEY_A)) MOVE_F(sim->boids[index].r, 20.0f, 0.1f);
-
         Boid boid = sim->boids[index];
         sim->boids[index].x += (boid.dx + cosf(boid.theta) * boid.r) * dt;
         sim->boids[index].y += (boid.dy + sinf(boid.theta) * boid.r) * dt;
     }
-
-    if(IsKeyDown(KEY_A)) return;
 
     for (
             size_t i = 0, index = sim->boidLookup[0];
@@ -197,65 +199,75 @@ void BoidSimTick(float dt, BoidSim * sim)
 void BoidSimDeinit(BoidSim sim)
 {
     free(sim.boidLookup);
+    free(sim.boidLookupInverse);
     free(sim.boids);
 }
 
-size_t AddBoid(BoidSim * sim, Boid boid)
+Boid * AddBoid(BoidSim * sim, Boid boid)
 {
     if (sim->boidCapacity <= sim->boidCount)
     {
         size_t newCapacity = sim->boidCapacity + sim->resizeChunkSize;
         Boid * newBoids = malloc(sizeof(Boid) * newCapacity);
         size_t * newBoidLookup = malloc(sizeof(size_t) * newCapacity);
+        size_t * newBoidLookupInverse = malloc(sizeof(size_t) * newCapacity);
 
-        if (newBoids == NULL || newBoidLookup == NULL) err(
-                EXIT_FAILURE,
-                "BoidSim failed to resize to .boidCapacity = %lu\n",
-                newCapacity
-                );
+        if (
+                newBoids == NULL ||
+                newBoidLookup == NULL ||
+                newBoidLookupInverse == NULL
+           ) err(
+               EXIT_FAILURE,
+               "BoidSim failed to resize to .boidCapacity = %lu\n",
+               newCapacity
+               );
 
         for (size_t i = 0; i < sim->boidCapacity; i++)
         {
             newBoids[i] = sim->boids[i];
             newBoidLookup[i] = sim->boidLookup[i];
+            newBoidLookupInverse[i] = sim->boidLookupInverse[i];
         }
 
         for (size_t i = 0; i < sim->resizeChunkSize; i++)
         {
             newBoidLookup[i + sim->boidCapacity] = i + sim->boidCapacity;
+            newBoidLookupInverse[i + sim->boidCapacity] = i + sim->boidCapacity;
         }
 
         free(sim->boids);
         free(sim->boidLookup);
+        free(sim->boidLookupInverse);
 
         sim->boids = newBoids;
         sim->boidLookup = newBoidLookup;
+        sim->boidLookupInverse = newBoidLookupInverse;
         sim->boidCapacity = newCapacity;
     }
 
     size_t boidId = sim->boidLookup[sim->boidCount];
     sim->boids[boidId] = boid;
     sim->boidCount++;
-    return boidId;
+    return sim->boids + boidId;
 }
 
-void RemoveBoid(BoidSim * sim, size_t lookUpId)
+void RemoveBoid(BoidSim * sim, Boid * boid)
+{
+    size_t boidsPos = (size_t) sim->boids;
+    size_t boidPos = (size_t) boid;
+    size_t boidIndex = (boidPos - boidsPos) / sizeof(Boid);
+    RemoveBoidWithLookup(sim, sim->boidLookupInverse[boidIndex]);
+}
+
+void RemoveBoidWithLookup(BoidSim * sim, size_t lookUpIndex)
 {
     sim->boidCount--;
 
-    sim->boidLookup[lookUpId] ^= sim->boidLookup[sim->boidCount];
-    sim->boidLookup[sim->boidCount] ^= sim->boidLookup[lookUpId];
-    sim->boidLookup[lookUpId] ^= sim->boidLookup[sim->boidCount];
-}
+    sim->boidLookup[lookUpIndex] ^= sim->boidLookup[sim->boidCount];
+    sim->boidLookup[sim->boidCount] ^= sim->boidLookup[lookUpIndex];
+    sim->boidLookup[lookUpIndex] ^= sim->boidLookup[sim->boidCount];
 
-Boid GetBoid(BoidSim sim, size_t lookUpId)
-{
-    return sim.boids[lookUpId];
-}
-
-void SetBoid(BoidSim * sim, size_t lookUpId, Boid boid)
-{
-    sim->boids[lookUpId] = boid;
+    sim->boidLookupInverse[sim->boidLookup[lookUpIndex]] = lookUpIndex;
 }
 
 /* unexposed function defs */
