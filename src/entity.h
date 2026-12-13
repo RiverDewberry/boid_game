@@ -2,6 +2,9 @@
 #define ENTITY_H
 
 #include <raylib.h>
+#include <stdlib.h>
+
+#include "global_state.h"
 
 typedef enum Team {
     PLAYER_TEAM,
@@ -16,6 +19,11 @@ typedef enum EntityType {
     // it, dealing damage to both itself and the target
     RUNNER_ENTITY
 } EntityType;
+
+typedef struct Hitbox {
+    size_t len;
+    Rectangle * rects;
+} Hitbox;
 
 typedef struct Entity {
     EntityType type;
@@ -35,23 +43,20 @@ typedef struct EntityBuffer {
     size_t resizeChunkSize;
 } EntityBuffer;
 
-typedef struct Hitbox {
-    size_t len;
-    Rectangle * rects;
-} Hitbox;
-
-Entity EntityInit(EntityType type);
 void EntityDeinit(Entity entity);
 
 EntityBuffer EntityBufferInit(size_t initalCapacity, size_t resizeChunkSize);
-Void BoidSimDeinit(BoidSim sim);
+void EntityBufferDeinit(EntityBuffer buffer);
 
-size_t AddEntity(EntityBuffer buffer, Entity entity);
-void RemoveEntity(EntityBuffer buffer, Entity * entity);
+size_t AddEntity(EntityBuffer * buffer, Entity entity);
+void RemoveEntity(EntityBuffer * buffer, size_t index);
+void RemoveEntityWithLookup(EntityBuffer * buffer, size_t lookUpIndex);
 
-void EntityMove(Entity * entity, float dt);
-void EntityTick(Entity * entity);
-void EntityCollide(Entity * one, Entity * two);
-void EntityCheckDeath(Entity * entity);
+void EntityDraw(GameState * state, Entity entity);
+
+void EntityMove(GameState * state, Entity * entity, float dt);
+void EntityTick(GameState * state, Entity * entity);
+void EntityCollide(GameState * state, Entity * one, Entity * two);
+void EntityCheckDeath(GameState * state, Entity * entity);
 
 #endif

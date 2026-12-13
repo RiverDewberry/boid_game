@@ -32,8 +32,8 @@ void BoidSimRun(float dt, float tickSpeed, float * totalTime, BoidSim * sim);
 void BoidSimTick(float dt, BoidSim * sim);
 void BoidSimDeinit(BoidSim sim);
 
-Boid * AddBoid(BoidSim * sim, Boid boid);
-void RemoveBoid(BoidSim * sim, Boid * boid);
+size_t AddBoid(BoidSim * sim, Boid boid);
+void RemoveBoid(BoidSim * sim, size_t index);
 void RemoveBoidWithLookup(BoidSim * sim, size_t lookUpIndex);
 
 #endif

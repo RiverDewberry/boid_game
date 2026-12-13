@@ -203,7 +203,7 @@ void BoidSimDeinit(BoidSim sim)
     free(sim.boids);
 }
 
-Boid * AddBoid(BoidSim * sim, Boid boid)
+size_t AddBoid(BoidSim * sim, Boid boid)
 {
     if (sim->boidCapacity <= sim->boidCount)
     {
@@ -248,15 +248,12 @@ Boid * AddBoid(BoidSim * sim, Boid boid)
     size_t boidId = sim->boidLookup[sim->boidCount];
     sim->boids[boidId] = boid;
     sim->boidCount++;
-    return sim->boids + boidId;
+    return boidId;
 }
 
-void RemoveBoid(BoidSim * sim, Boid * boid)
+void RemoveBoid(BoidSim * sim, size_t index)
 {
-    size_t boidsPos = (size_t) sim->boids;
-    size_t boidPos = (size_t) boid;
-    size_t boidIndex = (boidPos - boidsPos) / sizeof(Boid);
-    RemoveBoidWithLookup(sim, sim->boidLookupInverse[boidIndex]);
+    RemoveBoidWithLookup(sim, sim->boidLookupInverse[index]);
 }
 
 void RemoveBoidWithLookup(BoidSim * sim, size_t lookUpIndex)
