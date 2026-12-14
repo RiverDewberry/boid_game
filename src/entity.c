@@ -3,6 +3,8 @@
 #include "entities/player.h"
 #include "entities/runner.h"
 
+#include "global_state.h"
+
 #include <raylib.h>
 #include <err.h>
 
@@ -13,10 +15,22 @@ char EntityCheckInteraction(Entity one, Entity two);
 
 /* unexposed function defs end */
 
-void EntityDeinit(Entity entity);
+void EntityDeinit(Entity entity)
+{
+    switch (entity.type)
+    {
+        case PLAYER_ENTITY:
+            PlayerDeinit(entity);
+            break;
 
-char CheckHitboxCollision(Hitbox one, Hitbox two);
-char EntityCheckInteraction(Entity one, Entity two);
+        case RUNNER_ENTITY:
+            RunnerDeinit(entity);
+            break;
+
+        default:
+            break;
+    }
+}
 
 EntityBuffer EntityBufferInit(size_t initalCapacity, size_t resizeChunkSize)
 {
@@ -125,29 +139,84 @@ void RemoveEntityWithLookup(EntityBuffer * buffer, size_t lookUpIndex)
     buffer->entityLookupInverse[buffer->entityLookup[lookUpIndex]] = lookUpIndex;
 }
 
-void EntityDraw(Entity entity)
+void EntityDraw(GameState * state, Entity entity)
 {
+    switch (entity.type) {
+        case PLAYER_ENTITY:
+            PlayerDraw(state, entity);
+            break;
 
+        case RUNNER_ENTITY:
+            RunnerDraw(state, entity);
+            break;
+
+        default:
+            break;
+    }
 }
 
-void EntityMove(Entity * entity, float dt)
+void EntityMove(GameState * state, Entity * entity, float dt)
 {
+    switch (entity->type) {
+        case PLAYER_ENTITY:
+            PlayerMove(state, entity, dt);
+            break;
 
+        case RUNNER_ENTITY:
+            RunnerMove(state, entity, dt);
+            break;
+
+        default:
+            break;
+    }
 }
 
-void EntityTick(Entity * entity)
+void EntityTick(GameState * state, Entity * entity)
 {
+    switch (entity->type) {
+        case PLAYER_ENTITY:
+            PlayerTick(state, entity);
+            break;
 
+        case RUNNER_ENTITY:
+            RunnerTick(state, entity);
+            break;
+
+        default:
+            break;
+    }
 }
 
-void EntityCollide(Entity * one, Entity * two)
+void EntityCollide(GameState * state, Entity * one, Entity * two)
 {
+    switch (one->type) {
+        case PLAYER_ENTITY:
+            PlayerCollide(state, one, two);
+            break;
 
+        case RUNNER_ENTITY:
+            RunnerCollide(state, one, two);
+            break;
+
+        default:
+            break;
+    }
 }
 
-void EntityCheckDeath(Entity * entity)
+void EntityCheckDeath(GameState * state, Entity * entity)
 {
+    switch (entity->type) {
+        case PLAYER_ENTITY:
+            PlayerCheckDeath(state, entity);
+            break;
 
+        case RUNNER_ENTITY:
+            RunnerCheckDeath(state, entity);
+            break;
+
+        default:
+            break;
+    }
 }
 
 /* unexposed function implementations */
