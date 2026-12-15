@@ -3,7 +3,7 @@
 #include <raylib.h>
 
 Entity RunnerInit(void);
-void RunnerDeinit(Entity * entity);
+void RunnerDeinit(Entity entity);
 
 void RunnerDraw(GameState * state, Entity runner);
 

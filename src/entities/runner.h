@@ -1,5 +1,5 @@
-#ifndef PLAYER_ENTITY_H
-#define PLAYER_ENTITY_H
+#ifndef RUNNER_ENTITY_H
+#define RUNNER_ENTITY_H
 
 #include "../entity.h"
 
@@ -8,7 +8,7 @@ typedef struct RunnerData {
 } RunnerData;
 
 Entity RunnerInit(void);
-void RunnerDeinit(Entity * entity);
+void RunnerDeinit(Entity entity);
 
 void RunnerDraw(GameState * state, Entity runner);
 

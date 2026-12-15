@@ -8,7 +8,7 @@ typedef struct PlayerData {
 } PlayerData;
 
 Entity PlayerInit(void);
-void PlayerDeinit(Entity * entity);
+void PlayerDeinit(Entity entity);
 
 void PlayerDraw(GameState * state, Entity player);
 
