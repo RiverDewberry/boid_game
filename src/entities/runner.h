@@ -1,7 +1,7 @@
 #ifndef RUNNER_ENTITY_H
 #define RUNNER_ENTITY_H
 
-#include "../entity.h"
+#include "../engine.h"
 
 typedef struct RunnerData {
     
