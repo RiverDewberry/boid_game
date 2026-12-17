@@ -2,10 +2,10 @@
 #define KEYBIND_H
 
 
-#define IS_UP(k) ((k&1)!=0);
-#define IS_DOWN(k) ((k&2)!=0);
-#define IS_PRESSED(k) ((k&4)!=0);
-#define IS_RELEASED(k) ((k&8)!=0);
+#define IS_UP(k) ((k&1)!=0)
+#define IS_DOWN(k) ((k&2)!=0)
+#define IS_PRESSED(k) ((k&4)!=0)
+#define IS_RELEASED(k) ((k&8)!=0)
 
 typedef struct Keybind {
     int key;
@@ -25,6 +25,9 @@ const char * KebindGetBindName(Keybind * bind);
 void KeybindPoll(Keybind * bind);
 
 // returns info polled from the keybind since the last tick
-char KeybindTick(Keybind * bind);
+char KeybindGet(Keybind * bind);
+
+// clears the polled data after a tick
+void KeybindReset(Keybind * bind);
 
 #endif

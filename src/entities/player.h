@@ -1,10 +1,16 @@
 #ifndef PLAYER_ENTITY_H
 #define PLAYER_ENTITY_H
 
+#include <raylib.h>
+
 #include "../engine.h"
 
 typedef struct PlayerData {
-    
+    Rectangle area;
+    Vector2 velocity;
+
+    Hitbox hbox;
+
 } PlayerData;
 
 Entity PlayerInit(void);

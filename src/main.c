@@ -1,20 +1,7 @@
 #include <raylib.h>
 
-#include "boid_sim.h"
-#include "global_state.h"
-
-#include <stdio.h>
-
-void DrawBoids(BoidSim * sim)
-{
-    for(size_t i = 0; i < sim->boidCount; i++)
-    {
-        size_t index = sim->boidLookup[i];
-        Boid boid = sim->boids[index];
-
-        DrawCircle(boid.x/2.0f, boid.y/2.0f, 5, RED);
-    }
-}
+#include "engine.h"
+#include "entities/player.h"
 
 int main(int argc, char ** argv)
 {
@@ -23,35 +10,46 @@ int main(int argc, char ** argv)
     InitAudioDevice();
     ChangeDirectory(GetDirectoryPath(*argv));
 
-    SetTargetFPS(30);
+    SetTargetFPS(20);
 
-    GameScreen screen = IN_GAME;
-    GameState state;
+    GameState state = GameStateInit();
 
-    BoidSim testSim = BoidSimInit(1024, 512);
+    Entity player = PlayerInit();
+    AddEntity(&state.playerTeam, player);
+
+    float timeCounter = 0.0f;
+
+    int tps = 20;
+    int fps = 20;
 
     while (!WindowShouldClose())
     {
+        if (IsKeyPressed(KEY_UP))
+        {
+            fps += 10;
+            if (fps > 60) fps = 60;
+            SetTargetFPS(fps);
+        }
+
+        if (IsKeyPressed(KEY_DOWN))
+        {
+            fps -= 10;
+            if (fps < 20) fps = 10;
+            SetTargetFPS(fps);
+        }
+
+        UpdateGameState(&state, &timeCounter, (float) tps / (float) fps);
+
         BeginDrawing();
         ClearBackground(RAYWHITE);
 
-        if (IsMouseButtonDown(MOUSE_LEFT_BUTTON))
-        {
-            Boid newBoid = BoidInit(GetMouseX() * 2, GetMouseY() * 2);
-            AddBoid(&testSim, newBoid);
-//            printf("%lu\n", testSim.boidCount);
-        }
-
-        testSim.goalX = GetMouseX() * 2;
-        testSim.goalY = GetMouseY() * 2;
-        
-        BoidSimTick(1.0f, &testSim);
-        DrawBoids(&testSim);
+        DrawGameState(&state);
 
         EndDrawing();
     }
 
     /* DEINIT */
+    GameStateDeinit(&state);
     CloseAudioDevice();
     CloseWindow();
 

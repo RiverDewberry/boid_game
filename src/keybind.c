@@ -37,8 +37,13 @@ void KeybindPoll(Keybind * bind)
     bind->keyinfo |= (released << 3) | (pressed << 2) | (down << 1) | up;
 }
 
-char KeybindTick(Keybind * bind)
+char KeybindGet(Keybind * bind)
 {
     char info = bind->keyinfo;
     return info;
+}
+
+void KeybindReset(Keybind * bind)
+{
+    bind->keyinfo = 0;
 }

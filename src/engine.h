@@ -4,6 +4,8 @@
 #include <raylib.h>
 #include <stdlib.h>
 
+#include "keybind.h"
+
 typedef enum Team {
     PLAYER_TEAM,
     ENEMY_TEAM
@@ -55,6 +57,11 @@ typedef enum GameScreen {
 
 typedef struct GameState {
     GameScreen screen;
+
+    Keybind upKey;
+    Keybind downKey;
+    Keybind leftKey;
+    Keybind rightKey;
     
     EntityBuffer playerTeam;
     EntityBuffer enemyTeam;
@@ -64,7 +71,11 @@ GameState GameStateInit();
 void GameStateDeinit(GameState * gameState);
 
 void TickGameState(GameState * gameState);
+// NOTE: dt must be <= 1.0f
+void UpdateGameState(GameState * gameState, float * timeCounter, float dt);
 void DrawGameState(GameState * gameState);
+void PollGameStateInputs(GameState * gameState);
+void ResetGameStatePolls(GameState * gameState);
 
 void EntityDeinit(Entity entity);
 
@@ -72,6 +83,7 @@ EntityBuffer EntityBufferInit(size_t initalCapacity, size_t resizeChunkSize);
 void EntityBufferDeinit(EntityBuffer buffer);
 
 size_t AddEntity(EntityBuffer * buffer, Entity entity);
+void KillEntity(Entity * entity, char atCheckDeath);
 void RemoveEntity(EntityBuffer * buffer, size_t index);
 void RemoveEntityWithLookup(EntityBuffer * buffer, size_t lookUpIndex);
 

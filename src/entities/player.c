@@ -1,13 +1,112 @@
 #include "player.h"
+#include "../engine.h"
+#include "../keybind.h"
 
+#include <math.h>
 #include <raylib.h>
 
-Entity PlayerInit(void);
-void PlayerDeinit(Entity entity);
+Entity PlayerInit(void)
+{
+    PlayerData * player = malloc(sizeof(PlayerData));
 
-void PlayerDraw(GameState * state, Entity player);
+    player->area = (Rectangle) {
+        .x = 240.0f,
+        .y = 240.0f,
+        .width = 20.0f,
+        .height = 20.0f
+    };
 
-void PlayerMove(GameState * state, Entity * player, float dt);
-void PlayerTick(GameState * state, Entity * player);
-void PlayerCollide(GameState * state, Entity * player, Entity * other);
-void PlayerCheckDeath(GameState * state, Entity * player);
+    player->velocity.x = 0.0f;
+    player->velocity.y = 0.0f;
+
+    player->hbox.len = 1;
+    player->hbox.rects = &player->area;
+
+    return (Entity) {
+        .hitbox = &player->hbox,
+        .team = PLAYER_TEAM,
+        .data = player,
+        .isDead = 0,
+        .type = PLAYER_ENTITY
+    };
+}
+
+void PlayerDeinit(Entity entity)
+{
+    free(entity.data);
+}
+
+void PlayerDraw(GameState * state, Entity player)
+{
+    PlayerData * p = (PlayerData *) player.data;
+    DrawRectangleRec(p->area, DARKBLUE);
+
+    Rectangle velocityIndicator;
+    velocityIndicator.x = p->area.x + 5.0f + p->velocity.x * 0.5f;
+    velocityIndicator.y = p->area.y + 5.0f + p->velocity.y * 0.5f;
+    velocityIndicator.height = 10.0f;
+    velocityIndicator.width = 10.0f;
+
+    DrawRectangleRec(velocityIndicator, SKYBLUE);
+}
+
+void PlayerMove(GameState * state, Entity * player, float dt)
+{
+    PlayerData * p = (PlayerData *) player->data;
+    p->area.x += p->velocity.x * dt;
+    p->area.y += p->velocity.y * dt;
+}
+
+void PlayerTick(GameState * state, Entity * player)
+{
+    PlayerData * p = (PlayerData *) player->data;
+
+    float speed = sqrtf(
+            p->velocity.x * p->velocity.x +
+            p->velocity.y * p->velocity.y
+            );
+
+    if (speed != 0.0f)
+    {
+        p->velocity.x /= speed;
+        p->velocity.y /= speed;
+
+        speed *= 0.9f;
+
+        p->velocity.x *= speed;
+        p->velocity.y *= speed;
+    }
+
+    char upKey = KeybindGet(&state->upKey);
+    char downKey = KeybindGet(&state->downKey);
+    char leftKey = KeybindGet(&state->leftKey);
+    char rightKey = KeybindGet(&state->rightKey);
+
+    Vector2 acc = (Vector2) {.x = 0.0f, .y = 0.0f};
+
+    if (IS_DOWN(upKey)) acc.y -= 1.0f;
+    if (IS_DOWN(downKey)) acc.y += 1.0f;
+    if (IS_DOWN(leftKey)) acc.x -= 1.0f;
+    if (IS_DOWN(rightKey)) acc.x += 1.0f;
+
+    float accQuantity = sqrtf(acc.x * acc.x + acc.y * acc.y);
+
+    if (accQuantity != 0.0f)
+    {
+        acc.x /= accQuantity;
+        acc.y /= accQuantity;
+
+        p->velocity.x += acc.x;
+        p->velocity.y += acc.y;
+    }
+}
+
+void PlayerCollide(GameState * state, Entity * player, Entity * other)
+{
+    return;
+}
+
+void PlayerCheckDeath(GameState * state, Entity * player)
+{
+    return;
+}

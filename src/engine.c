@@ -1,7 +1,9 @@
 #include "engine.h"
 
-#include "entities/player.h"
-#include "entities/runner.h"
+#include "./entities/player.h"
+#include "./entities/runner.h"
+
+#include "keybind.h"
 
 #include <raylib.h>
 #include <err.h>
@@ -27,6 +29,8 @@
 
 /* unexposed function defs */
 
+void HandleDeadEntities(EntityBuffer * buffer);
+
 void HandleCollisions(GameState * state, EntityBuffer * buffers, size_t bufferNum);
 
 char CheckHitboxCollision(Hitbox one, Hitbox two);
@@ -37,6 +41,12 @@ char EntityCheckInteraction(Entity one, Entity two);
 GameState GameStateInit()
 {
     GameState retval;
+
+    retval.upKey = KeybindInit(KEY_W);
+    retval.downKey = KeybindInit(KEY_S);
+    retval.leftKey = KeybindInit(KEY_A);
+    retval.rightKey = KeybindInit(KEY_D);
+
     retval.screen = MAIN_MENU;
     retval.playerTeam = EntityBufferInit(256, 128);
     retval.enemyTeam = EntityBufferInit(256, 128);
@@ -51,11 +61,15 @@ void GameStateDeinit(GameState * gameState)
 
 void TickGameState(GameState * gameState)
 {
+    PollGameStateInputs(gameState);
+
     LOOP_OVER_ENTITY_BUFFER_ALIVE(gameState->playerTeam)
         EntityTick(gameState, gameState->playerTeam.entities + index);
 
     LOOP_OVER_ENTITY_BUFFER_ALIVE(gameState->enemyTeam)
         EntityTick(gameState, gameState->enemyTeam.entities + index);
+
+    ResetGameStatePolls(gameState);
 
     LOOP_OVER_ENTITY_BUFFER_ALIVE(gameState->playerTeam)
         EntityMove(gameState, gameState->playerTeam.entities + index, 1.0f);
@@ -73,29 +87,104 @@ void TickGameState(GameState * gameState)
     LOOP_OVER_ENTITY_BUFFER_ALIVE(gameState->enemyTeam)
         EntityHandlePostCollision(gameState, gameState->enemyTeam.entities + index);
 
-    LOOP_OVER_ENTITY_BUFFER_ALL(gameState->playerTeam)
-    {
-        if (gameState->playerTeam.entities[index].isDead)
-        {
-           RemoveEntity(&gameState->playerTeam, index);
-           i--;
-        }
-    }
-
-    LOOP_OVER_ENTITY_BUFFER_ALL(gameState->enemyTeam)
-    {
-        if (gameState->enemyTeam.entities[index].isDead)
-        {
-           RemoveEntity(&gameState->enemyTeam, index);
-           i--;
-        }
-    }
+    HandleDeadEntities(&gameState->playerTeam);
+    HandleDeadEntities(&gameState->enemyTeam);
 
     LOOP_OVER_ENTITY_BUFFER_ALIVE(gameState->playerTeam)
         EntityCheckDeath(gameState, gameState->playerTeam.entities + index);
 
     LOOP_OVER_ENTITY_BUFFER_ALIVE(gameState->enemyTeam)
         EntityCheckDeath(gameState, gameState->enemyTeam.entities + index);
+}
+
+void UpdateGameState(GameState * gameState, float * timeCounter, float dt)
+{
+    if (*timeCounter == 0.0f && dt == 1.0f)
+    {
+        TickGameState(gameState);
+        return;
+    }
+
+    PollGameStateInputs(gameState);
+
+    if (*timeCounter == 0.0f)
+    {
+        LOOP_OVER_ENTITY_BUFFER_ALIVE(gameState->playerTeam)
+            EntityTick(gameState, gameState->playerTeam.entities + index);
+
+        LOOP_OVER_ENTITY_BUFFER_ALIVE(gameState->enemyTeam)
+            EntityTick(gameState, gameState->enemyTeam.entities + index);
+
+        ResetGameStatePolls(gameState);
+
+        LOOP_OVER_ENTITY_BUFFER_ALIVE(gameState->playerTeam)
+            EntityMove(gameState, gameState->playerTeam.entities + index, dt);
+
+        LOOP_OVER_ENTITY_BUFFER_ALIVE(gameState->enemyTeam)
+            EntityMove(gameState, gameState->enemyTeam.entities + index, dt);
+
+        *timeCounter += dt;
+        return;
+    }
+
+    float timeUntilNewTick = 1.0f - *timeCounter;
+    
+    if (dt < timeUntilNewTick)
+    {
+        LOOP_OVER_ENTITY_BUFFER_ALIVE(gameState->playerTeam)
+            EntityMove(gameState, gameState->playerTeam.entities + index, dt);
+
+        LOOP_OVER_ENTITY_BUFFER_ALIVE(gameState->enemyTeam)
+            EntityMove(gameState, gameState->enemyTeam.entities + index, dt);
+
+        *timeCounter += dt;
+        return;
+    }
+
+
+    LOOP_OVER_ENTITY_BUFFER_ALIVE(gameState->playerTeam)
+        EntityMove(gameState, gameState->playerTeam.entities + index, timeUntilNewTick);
+
+    LOOP_OVER_ENTITY_BUFFER_ALIVE(gameState->enemyTeam)
+        EntityMove(gameState, gameState->enemyTeam.entities + index, timeUntilNewTick);
+
+    EntityBuffer buffers[2] = {gameState->playerTeam, gameState->enemyTeam};
+
+    HandleCollisions(gameState, buffers, 2);
+
+    LOOP_OVER_ENTITY_BUFFER_ALIVE(gameState->playerTeam)
+        EntityHandlePostCollision(gameState, gameState->playerTeam.entities + index);
+
+    LOOP_OVER_ENTITY_BUFFER_ALIVE(gameState->enemyTeam)
+        EntityHandlePostCollision(gameState, gameState->enemyTeam.entities + index);
+
+    HandleDeadEntities(&gameState->playerTeam);
+    HandleDeadEntities(&gameState->enemyTeam);
+
+    LOOP_OVER_ENTITY_BUFFER_ALIVE(gameState->playerTeam)
+        EntityCheckDeath(gameState, gameState->playerTeam.entities + index);
+
+    LOOP_OVER_ENTITY_BUFFER_ALIVE(gameState->enemyTeam)
+        EntityCheckDeath(gameState, gameState->enemyTeam.entities + index);
+
+    LOOP_OVER_ENTITY_BUFFER_ALIVE(gameState->playerTeam)
+        EntityTick(gameState, gameState->playerTeam.entities + index);
+
+    LOOP_OVER_ENTITY_BUFFER_ALIVE(gameState->enemyTeam)
+        EntityTick(gameState, gameState->enemyTeam.entities + index);
+
+    ResetGameStatePolls(gameState);
+
+    dt -= timeUntilNewTick;
+    *timeCounter = dt;
+
+    if (dt == 0.0f) return;
+
+    LOOP_OVER_ENTITY_BUFFER_ALIVE(gameState->playerTeam)
+        EntityMove(gameState, gameState->playerTeam.entities + index, dt);
+
+    LOOP_OVER_ENTITY_BUFFER_ALIVE(gameState->enemyTeam)
+        EntityMove(gameState, gameState->enemyTeam.entities + index, dt);
 }
 
 void DrawGameState(GameState * gameState)
@@ -105,6 +194,22 @@ void DrawGameState(GameState * gameState)
 
     LOOP_OVER_ENTITY_BUFFER_ALIVE(gameState->playerTeam)
         EntityDraw(gameState, gameState->playerTeam.entities[index]);
+}
+
+void PollGameStateInputs(GameState * gameState)
+{
+    KeybindPoll(&gameState->upKey);
+    KeybindPoll(&gameState->downKey);
+    KeybindPoll(&gameState->leftKey);
+    KeybindPoll(&gameState->rightKey);
+}
+
+void ResetGameStatePolls(GameState * gameState)
+{
+    KeybindReset(&gameState->upKey);
+    KeybindReset(&gameState->downKey);
+    KeybindReset(&gameState->leftKey);
+    KeybindReset(&gameState->rightKey);
 }
 
 void EntityDeinit(Entity entity)
@@ -213,6 +318,11 @@ size_t AddEntity(EntityBuffer * buffer, Entity entity)
     buffer->entities[entityId] = entity;
     buffer->entityCount++;
     return entityId;
+}
+
+void KillEntity(Entity * entity, char atCheckDeath)
+{
+    entity->isDead = 1 + (atCheckDeath != 0);
 }
 
 void RemoveEntity(EntityBuffer * buffer, size_t index)
@@ -349,6 +459,22 @@ void EntityCheckDeath(GameState * state, Entity * entity)
 
 /* unexposed function implementations */
 
+void HandleDeadEntities(EntityBuffer * buffer)
+{
+    // cursed macro bs
+    LOOP_OVER_ENTITY_BUFFER_ALL((*buffer))
+    {
+        if (buffer->entities[index].isDead == 2)
+        {
+           RemoveEntity(buffer, index);
+           i--;
+        } else if (buffer->entities[index].isDead == 1)
+        {
+            buffer->entities[index].isDead = 2;
+        }
+    }
+}
+
 void HandleCollisions(GameState * state, EntityBuffer * buffers, size_t bufferNum)
 {
     for (size_t i = 0; i < bufferNum; i++)
@@ -371,7 +497,7 @@ void HandleCollisions(GameState * state, EntityBuffer * buffers, size_t bufferNu
                     for (
                             size_t l = 0, jndex = buffers[j].entityLookup[0];
                             l < buffers[j].entityCount;
-                            l++, index = buffers[j].entityLookup[l]
+                            l++, jndex = buffers[j].entityLookup[l]
                         )
                     {
                         if (k == j) continue;
@@ -408,16 +534,38 @@ void HandleCollisions(GameState * state, EntityBuffer * buffers, size_t bufferNu
                         k++, index = buffers[i].entityLookup[k]
                     )
                 {
+
+                    Entity * one = buffers[i].entities + index;
+
                     for (
                             size_t l = 0, jndex = buffers[j].entityLookup[0];
                             l < buffers[j].entityCount;
                             l++, index = buffers[j].entityLookup[l]
                         )
                     {
+                        Entity * two = buffers[j].entities + jndex;
 
+                        char oneInteractsWithTwo = EntityCheckInteraction(*one, *two);
+                        char twoInteractsWithOne = EntityCheckInteraction(*two, *one);
+
+                        if (oneInteractsWithTwo || twoInteractsWithOne)
+                        {
+                            if (CheckHitboxCollision(*one->hitbox, *two->hitbox))
+                            {
+                                if (oneInteractsWithTwo)
+                                {
+                                    EntityCollide(state, one, two);
+                                }
+
+                                if (twoInteractsWithOne)
+                                {
+                                    EntityCollide(state, two, one);
+                                }
+
+                            }
+                        }
                     }
                 }
-
             }
 
         }
