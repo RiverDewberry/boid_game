@@ -1,8 +1,8 @@
-SRC=./src/*.c
-INCLUDE=./include/
+SRC=./src/*.c ./src/entities/*.c
+INCLUDE=./src/
 CC=gcc
 CFLAGS=-Wall -O3
-NAME=normal_driving_game
+NAME=boid_game
 LIBS=-lraylib -lGL -lm -lpthread -ldl -lrt -lX11
 
 .PHONY: all
