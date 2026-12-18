@@ -10,7 +10,7 @@ int main(int argc, char ** argv)
     InitAudioDevice();
     ChangeDirectory(GetDirectoryPath(*argv));
 
-    SetTargetFPS(20);
+    SetTargetFPS(60);
 
     GameState state = GameStateInit();
 
@@ -19,25 +19,11 @@ int main(int argc, char ** argv)
 
     float timeCounter = 0.0f;
 
-    int tps = 20;
-    int fps = 20;
+    int tps = 30;
+    int fps = 60;
 
     while (!WindowShouldClose())
     {
-        if (IsKeyPressed(KEY_UP))
-        {
-            fps += 10;
-            if (fps > 60) fps = 60;
-            SetTargetFPS(fps);
-        }
-
-        if (IsKeyPressed(KEY_DOWN))
-        {
-            fps -= 10;
-            if (fps < 20) fps = 10;
-            SetTargetFPS(fps);
-        }
-
         UpdateGameState(&state, &timeCounter, (float) tps / (float) fps);
 
         BeginDrawing();

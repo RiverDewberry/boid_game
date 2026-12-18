@@ -22,6 +22,8 @@ Entity PlayerInit(void)
     player->hbox.len = 1;
     player->hbox.rects = &player->area;
 
+    player->health = 100.0f;
+
     return (Entity) {
         .hitbox = &player->hbox,
         .team = PLAYER_TEAM,
@@ -42,8 +44,8 @@ void PlayerDraw(GameState * state, Entity player)
     DrawRectangleRec(p->area, DARKBLUE);
 
     Rectangle velocityIndicator;
-    velocityIndicator.x = p->area.x + 5.0f + p->velocity.x * 0.5f;
-    velocityIndicator.y = p->area.y + 5.0f + p->velocity.y * 0.5f;
+    velocityIndicator.x = p->area.x + 5.0f + p->velocity.x;
+    velocityIndicator.y = p->area.y + 5.0f + p->velocity.y;
     velocityIndicator.height = 10.0f;
     velocityIndicator.width = 10.0f;
 
@@ -55,6 +57,11 @@ void PlayerMove(GameState * state, Entity * player, float dt)
     PlayerData * p = (PlayerData *) player->data;
     p->area.x += p->velocity.x * dt;
     p->area.y += p->velocity.y * dt;
+
+    if (p->area.x < 0.0f) p->area.x = 0.0f;
+    if (p->area.y < 0.0f) p->area.y = 0.0f;
+    if (p->area.x + p->area.width > 500.0f) p->area.x = 500.0f - p->area.width;
+    if (p->area.y + p->area.height > 500.0f) p->area.y = 500.0f - p->area.height;
 }
 
 void PlayerTick(GameState * state, Entity * player)
@@ -71,7 +78,7 @@ void PlayerTick(GameState * state, Entity * player)
         p->velocity.x /= speed;
         p->velocity.y /= speed;
 
-        speed *= 0.9f;
+        speed *= 0.8f;
 
         p->velocity.x *= speed;
         p->velocity.y *= speed;
@@ -108,5 +115,14 @@ void PlayerCollide(GameState * state, Entity * player, Entity * other)
 
 void PlayerCheckDeath(GameState * state, Entity * player)
 {
+    PlayerData * p = (PlayerData *) player->data;
+
+    if (p->health <= 0.0f) KillEntity(player, 1);
+
     return;
+}
+
+void PlayerAddToGamestate(GameState * state, Entity * player)
+{
+    state->playerRef = EntityRefInit(state, player);
 }

@@ -63,6 +63,8 @@ typedef struct GameState {
     Keybind leftKey;
     Keybind rightKey;
     
+    EntityRef playerRef;
+
     EntityBuffer playerTeam;
     EntityBuffer enemyTeam;
 } GameState;
