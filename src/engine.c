@@ -3,7 +3,10 @@
 #include "./entities/player.h"
 #include "./entities/runner.h"
 
+#include "enemy_spawner.h"
+
 #include "keybind.h"
+#include "game_screens.h"
 
 #include <raylib.h>
 #include <err.h>
@@ -48,26 +51,34 @@ GameState GameStateInit()
     retval.rightKey = KeybindInit(KEY_D);
 
     retval.screen = MAIN_MENU;
-    retval.playerTeam = EntityBufferInit(256, 128);
-    retval.enemyTeam = EntityBufferInit(256, 128);
+
+    retval.targetFps = 60;
+    retval.targetTps = 30;
+    retval.timeCounter = 0.0f;
+
+    retval.selectedDifficulty = NORMAL_DIFFFICULTY;
+
     return retval;
 }
 
 void GameStateDeinit(GameState * gameState)
 {
-    EntityBufferDeinit(gameState->playerTeam);
-    EntityBufferDeinit(gameState->enemyTeam);
+    SetGameScreen(gameState, MAIN_MENU);
 }
 
 void TickGameState(GameState * gameState)
 {
     PollGameStateInputs(gameState);
 
+    EnemySpawnerTick(gameState);
+
     LOOP_OVER_ENTITY_BUFFER_ALIVE(gameState->playerTeam)
         EntityTick(gameState, gameState->playerTeam.entities + index);
 
     LOOP_OVER_ENTITY_BUFFER_ALIVE(gameState->enemyTeam)
         EntityTick(gameState, gameState->enemyTeam.entities + index);
+
+    EnemySpawnerUpdateDeaths(gameState);
 
     ResetGameStatePolls(gameState);
 
@@ -109,11 +120,15 @@ void UpdateGameState(GameState * gameState, float * timeCounter, float dt)
 
     if (*timeCounter == 0.0f)
     {
+        EnemySpawnerTick(gameState);
+
         LOOP_OVER_ENTITY_BUFFER_ALIVE(gameState->playerTeam)
             EntityTick(gameState, gameState->playerTeam.entities + index);
 
         LOOP_OVER_ENTITY_BUFFER_ALIVE(gameState->enemyTeam)
             EntityTick(gameState, gameState->enemyTeam.entities + index);
+
+        EnemySpawnerUpdateDeaths(gameState);
 
         ResetGameStatePolls(gameState);
 
@@ -167,11 +182,15 @@ void UpdateGameState(GameState * gameState, float * timeCounter, float dt)
     LOOP_OVER_ENTITY_BUFFER_ALIVE(gameState->enemyTeam)
         EntityCheckDeath(gameState, gameState->enemyTeam.entities + index);
 
+    EnemySpawnerTick(gameState);
+
     LOOP_OVER_ENTITY_BUFFER_ALIVE(gameState->playerTeam)
         EntityTick(gameState, gameState->playerTeam.entities + index);
 
     LOOP_OVER_ENTITY_BUFFER_ALIVE(gameState->enemyTeam)
         EntityTick(gameState, gameState->enemyTeam.entities + index);
+
+    EnemySpawnerUpdateDeaths(gameState);
 
     ResetGameStatePolls(gameState);
 

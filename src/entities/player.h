@@ -24,6 +24,6 @@ void PlayerTick(GameState * state, Entity * player);
 void PlayerCollide(GameState * state, Entity * player, Entity * other);
 void PlayerCheckDeath(GameState * state, Entity * player);
 
-void PlayerAddToGamestate(GameState * state, Entity * player);
+void CreatePlayerInGame(GameState * state);
 
 #endif

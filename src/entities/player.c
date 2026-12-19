@@ -122,7 +122,9 @@ void PlayerCheckDeath(GameState * state, Entity * player)
     return;
 }
 
-void PlayerAddToGamestate(GameState * state, Entity * player)
+void CreatePlayerInGame(GameState * state)
 {
-    state->playerRef = EntityRefInit(state, player);
+    Entity player = PlayerInit();
+    size_t playerIndex = AddEntity(&state->playerTeam, player);
+    state->playerRef = EntityRefInit(state, state->playerTeam.entities + playerIndex);
 }

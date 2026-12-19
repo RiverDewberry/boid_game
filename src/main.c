@@ -1,7 +1,7 @@
 #include <raylib.h>
 
 #include "engine.h"
-#include "entities/player.h"
+#include "game_screens.h"
 
 int main(int argc, char ** argv)
 {
@@ -14,22 +14,12 @@ int main(int argc, char ** argv)
 
     GameState state = GameStateInit();
 
-    Entity player = PlayerInit();
-    AddEntity(&state.playerTeam, player);
-
-    float timeCounter = 0.0f;
-
-    int tps = 30;
-    int fps = 60;
-
     while (!WindowShouldClose())
     {
-        UpdateGameState(&state, &timeCounter, (float) tps / (float) fps);
-
         BeginDrawing();
         ClearBackground(RAYWHITE);
 
-        DrawGameState(&state);
+        UpdateGameScreen(&state);
 
         EndDrawing();
     }

@@ -49,19 +49,50 @@ typedef struct EntityRef {
     size_t index;
 } EntityRef;
 
+typedef enum Difficulty {
+    EASY_DIFFICULTY = 0,
+    NORMAL_DIFFFICULTY = 1,
+    HARD_DIFFFICULTY = 2,
+} Difficulty;
+
+typedef struct EnemySpawner {
+   
+    Difficulty difficulty;
+
+    int roundCounter;
+
+    int waveCounter;
+    int timeInGame;
+    int timeSinceWave;
+
+    size_t waveSize;
+    size_t enemiesSpawned;
+    EntityRef * wave;
+    char * waveDeathStatus;
+
+} EnemySpawner;
+
 typedef enum GameScreen {
     MAIN_MENU,
     IN_GAME,
-    IN_GAME_PAUSED,
+    IN_GAME_PAUSED
 } GameScreen;
 
 typedef struct GameState {
+    int targetFps;
+    int targetTps;
+    float timeCounter;
+
     GameScreen screen;
 
     Keybind upKey;
     Keybind downKey;
     Keybind leftKey;
     Keybind rightKey;
+
+    Difficulty selectedDifficulty;
+
+    EnemySpawner spawner;
     
     EntityRef playerRef;
 
