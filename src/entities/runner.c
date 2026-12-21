@@ -5,6 +5,7 @@
 #include <raylib.h>
 #include <stddef.h>
 #include <stdlib.h>
+#include <stdio.h>
 #include <math.h>
 
 /* macros */
@@ -31,6 +32,8 @@ Entity RunnerInit(
         .height = params.dims.y
     };
 
+    r->target = target;
+
     r->hbox.len = 1;
     r->hbox.rects = &r->area;
 
@@ -40,10 +43,15 @@ Entity RunnerInit(
 
     r->health = params.health;
 
+    r->merging = 0;
+
+    r->speed = 0.0f;
+    r->theta = (float) ((float)rand()/(float)(RAND_MAX/3.141592f))*2.0f - 3.141592f;
+
     return (Entity) {
         .data = r,
         .team = ENEMY_TEAM,
-        .hitbox = NULL,
+        .hitbox = &r->hbox,
         .isDead = 0,
         .type = RUNNER_ENTITY
     };
@@ -75,6 +83,8 @@ void RunnerTick(GameState * state, Entity * runner)
 {
     RunnerData * r = (RunnerData *) runner->data;
     Entity * t = EntityRefToPtr(r->target);
+
+    //printf("x:%f y:%f, w:%f h:%f\n", r->area.x, r->area.y, r->area.width, r->area.height);
 
     if (t->hitbox->len == 0) return;
 
@@ -113,44 +123,41 @@ void RunnerCollide(GameState * state, Entity * runner, Entity * other)
     {
         r->health -= DamageEntity(runner, other, r->health);
 
-        if (r->health == 0.0f) KillEntity(runner, 0);
+        if (r->health == 0.0f)
+        {
+            printf("%d auch tod\n", runner->isDead);
+            KillEntity(runner, 0);
+        }
+
     } else if (other->type == RUNNER_ENTITY)
     {
         RunnerData * o = (RunnerData *) other->data;
         
         if (EntityRefToPtr(o->target) == EntityRefToPtr(r->target))
         {
-            if ((size_t) o > (size_t) r) return;
+            if (r->health < o->health) return;
+            if (r->merging || o->merging) return;
 
-            RunnerData new;
-
-            new.health = o->health + r->health;
-            new.theta = r->theta;
-            new.speed = fmin(r->speed, o->speed);
-            new.maxLinearAcc = fmax(o->maxLinearAcc, r->maxLinearAcc) + 0.25 * fmin(o->maxLinearAcc, r->maxLinearAcc);
-            new.maxRadialAcc = fmax(o->maxRadialAcc, r->maxRadialAcc) + 0.25 * fmin(o->maxRadialAcc, r->maxRadialAcc);
-            new.target = r->target;
+            r->health = o->health + r->health;
+            r->theta = r->theta;
+            r->speed = fmin(r->speed, o->speed);
+            r->maxLinearAcc = fmax(o->maxLinearAcc, r->maxLinearAcc) + 0.25 * fmin(o->maxLinearAcc, r->maxLinearAcc);
+            r->maxRadialAcc = fmax(o->maxRadialAcc, r->maxRadialAcc) + 0.25 * fmin(o->maxRadialAcc, r->maxRadialAcc);
 
             float newWidth = fmax(o->area.width, r->area.width) + 0.25 * fmin(o->area.width, r->area.width);
             float newHeight = fmax(o->area.height, r->area.height) + 0.25 * fmin(o->area.height, r->area.height);
 
-            float newX = 0.5f * o->area.x + 0.25f * o->area.width + 0.5f * r->area.x + 0.25f * r->area.width;
-            float newY = 0.5f * o->area.y + 0.25f * o->area.height + 0.5f * r->area.y + 0.25f * r->area.height;
+            float newX = r->area.x - 0.5f * r->area.width;
+            float newY = r->area.y - 0.5f * r->area.height;
 
-            new.area = (Rectangle) {
-                .x = newX,
-                .y = newY,
+            r->area = (Rectangle) {
+                .x = newX + 0.5f * newWidth,
+                .y = newY + 0.5f * newHeight,
                 .width = newWidth,
                 .height = newHeight
             };
 
-            new.hbox.len = 1;
-            
-            *r = new;
-
-            r->hbox.rects = &r->area;
-
-            KillEntity(other, 0);
+            o->merging = 1;
         }
     }
 
@@ -160,8 +167,9 @@ void RunnerCollide(GameState * state, Entity * runner, Entity * other)
 void RunnerCheckDeath(GameState * state, Entity * runner)
 {
     RunnerData * r = (RunnerData *) runner->data;
-    if (EntityRefToPtr(r->target)->isDead || r->health <= 0.0f)
+    if (EntityRefToPtr(r->target)->isDead || r->health <= 0.0f || r->merging == 1)
     {
+        printf("tod :< \n");
         KillEntity(runner, 1);
     }
 

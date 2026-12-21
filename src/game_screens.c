@@ -124,10 +124,15 @@ void UpdateMainMenu(GameState * state)
 
 void UpdateInGame(GameState * state)
 {
+    //UpdateGameState(
+    //        state,
+    //        &state->timeCounter,
+    //        (float) state->targetTps / (float) state->targetFps
+    //        );
     UpdateGameState(
             state,
             &state->timeCounter,
-            (float) state->targetTps / (float) state->targetFps
+            1.0f
             );
 
     DrawGameState(state);

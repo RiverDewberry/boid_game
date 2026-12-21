@@ -16,9 +16,10 @@ typedef struct RunnerData {
     float maxLinearAcc;
     float maxRadialAcc;
     float health;
-    float scaleFactor;
 
     EntityRef target;
+
+    char merging;
 
 } RunnerData;
 
@@ -27,7 +28,6 @@ typedef struct RunnerInitParams {
     float maxLinearAcc;
     float maxRadialAcc;
     float health;
-    float scaleFactor;
     Vector2 dims;
 } RunnerInitParams;
 

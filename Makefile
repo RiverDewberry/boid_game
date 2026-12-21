@@ -14,6 +14,11 @@ build:
 	cp -r assets build
 	$(CC) $(SRC) -I $(INCLUDE) $(CFLAGS) $(LIBS) -o ./build/$(NAME)
 
+debug:
+	mkdir ./build
+	cp -r assets build
+	$(CC) $(SRC) -I $(INCLUDE) -g -Wall $(LIBS) -o ./build/$(NAME)
+
 .PHONY: clean
 clean:
 	rm -rf ./build

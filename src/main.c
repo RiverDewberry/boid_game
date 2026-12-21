@@ -10,7 +10,7 @@ int main(int argc, char ** argv)
     InitAudioDevice();
     ChangeDirectory(GetDirectoryPath(*argv));
 
-    SetTargetFPS(60);
+    SetTargetFPS(30);
 
     GameState state = GameStateInit();
 

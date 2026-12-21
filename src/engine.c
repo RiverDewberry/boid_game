@@ -12,6 +12,7 @@
 #include <err.h>
 #include <stddef.h>
 #include <stdlib.h>
+#include <stdio.h>
 
 /* Macros */
 
@@ -78,8 +79,6 @@ void TickGameState(GameState * gameState)
     LOOP_OVER_ENTITY_BUFFER_ALIVE(gameState->enemyTeam)
         EntityTick(gameState, gameState->enemyTeam.entities + index);
 
-    EnemySpawnerUpdateDeaths(gameState);
-
     ResetGameStatePolls(gameState);
 
     LOOP_OVER_ENTITY_BUFFER_ALIVE(gameState->playerTeam)
@@ -106,6 +105,8 @@ void TickGameState(GameState * gameState)
 
     LOOP_OVER_ENTITY_BUFFER_ALIVE(gameState->enemyTeam)
         EntityCheckDeath(gameState, gameState->enemyTeam.entities + index);
+
+    EnemySpawnerUpdateDeaths(gameState);
 }
 
 void UpdateGameState(GameState * gameState, float * timeCounter, float dt)
@@ -127,8 +128,6 @@ void UpdateGameState(GameState * gameState, float * timeCounter, float dt)
 
         LOOP_OVER_ENTITY_BUFFER_ALIVE(gameState->enemyTeam)
             EntityTick(gameState, gameState->enemyTeam.entities + index);
-
-        EnemySpawnerUpdateDeaths(gameState);
 
         ResetGameStatePolls(gameState);
 
@@ -182,15 +181,13 @@ void UpdateGameState(GameState * gameState, float * timeCounter, float dt)
     LOOP_OVER_ENTITY_BUFFER_ALIVE(gameState->enemyTeam)
         EntityCheckDeath(gameState, gameState->enemyTeam.entities + index);
 
-    EnemySpawnerTick(gameState);
+    EnemySpawnerUpdateDeaths(gameState);
 
     LOOP_OVER_ENTITY_BUFFER_ALIVE(gameState->playerTeam)
         EntityTick(gameState, gameState->playerTeam.entities + index);
 
     LOOP_OVER_ENTITY_BUFFER_ALIVE(gameState->enemyTeam)
         EntityTick(gameState, gameState->enemyTeam.entities + index);
-
-    EnemySpawnerUpdateDeaths(gameState);
 
     ResetGameStatePolls(gameState);
 
@@ -355,31 +352,41 @@ void RemoveEntityWithLookup(EntityBuffer * buffer, size_t lookUpIndex)
 
     buffer->entityCount--;
 
+    if (lookUpIndex == buffer->entityCount) return;
+
+    buffer->entityLookupInverse[buffer->entityLookup[buffer->entityCount]] = lookUpIndex;
+
     buffer->entityLookup[lookUpIndex] ^= buffer->entityLookup[buffer->entityCount];
     buffer->entityLookup[buffer->entityCount] ^= buffer->entityLookup[lookUpIndex];
     buffer->entityLookup[lookUpIndex] ^= buffer->entityLookup[buffer->entityCount];
-
-    buffer->entityLookupInverse[buffer->entityLookup[lookUpIndex]] = lookUpIndex;
 }
 
 EntityRef EntityRefInit(GameState * state, Entity * entity)
 {
+    EntityRef retval;
+
     switch (entity->team)
     {
         case PLAYER_TEAM:
-            return (EntityRef) {
+            retval =  (EntityRef) {
                 .bufPtr = &state->playerTeam,
-                .index = (((size_t) state->playerTeam.entities) - ((size_t) entity)) / sizeof(Entity)
+                .index = (size_t) (((size_t) entity) - ((size_t) state->playerTeam.entities)) / sizeof(Entity)
             };
+            break;
 
         case ENEMY_TEAM:
-            return (EntityRef) {
+            retval = (EntityRef) {
                 .bufPtr = &state->enemyTeam,
-                .index = (((size_t) state->enemyTeam.entities) - ((size_t) entity)) / sizeof(Entity)
+                .index = (size_t) (((size_t) entity) - ((size_t) state->enemyTeam.entities)) / sizeof(Entity)
             };
-    }
+            break;
 
-    err(EXIT_FAILURE, "Entity referenced that was not on a team\n");
+        default:
+            err(EXIT_FAILURE, "Entity referenced that was not on a team\n");
+    }
+    
+
+    return retval;
 }
 
 Entity * EntityRefToPtr(EntityRef ref)
@@ -501,7 +508,7 @@ void HandleCollisions(GameState * state, EntityBuffer * buffers, size_t bufferNu
         for (size_t j = 0; j < bufferNum; j++)
         {
 
-            if (i != j)
+            if (i == j)
             {
 
                 for (
@@ -513,22 +520,26 @@ void HandleCollisions(GameState * state, EntityBuffer * buffers, size_t bufferNu
 
                     Entity * one = buffers[i].entities + index;
 
+                    if (one->isDead != 0) continue;
+
                     for (
                             size_t l = 0, jndex = buffers[j].entityLookup[0];
                             l < buffers[j].entityCount;
                             l++, jndex = buffers[j].entityLookup[l]
                         )
                     {
-                        if (k == j) continue;
+                        if (k == l) continue;
 
                         Entity * two = buffers[j].entities + jndex;
+
+                        if (two->isDead != 0) continue;
 
                         char oneInteractsWithTwo = EntityCheckInteraction(*one, *two);
                         char twoInteractsWithOne = EntityCheckInteraction(*two, *one);
 
                         if (oneInteractsWithTwo || twoInteractsWithOne)
                         {
-                            if (CheckHitboxCollision(*one->hitbox, *two->hitbox))
+                            if (CheckHitboxCollision(*(one->hitbox), *(two->hitbox)))
                             {
                                 if (oneInteractsWithTwo)
                                 {
@@ -556,13 +567,17 @@ void HandleCollisions(GameState * state, EntityBuffer * buffers, size_t bufferNu
 
                     Entity * one = buffers[i].entities + index;
 
+                    if (one->isDead != 0) continue;
+
                     for (
                             size_t l = 0, jndex = buffers[j].entityLookup[0];
                             l < buffers[j].entityCount;
-                            l++, index = buffers[j].entityLookup[l]
+                            l++, jndex = buffers[j].entityLookup[l]
                         )
                     {
                         Entity * two = buffers[j].entities + jndex;
+
+                        if (two->isDead != 0) continue;
 
                         char oneInteractsWithTwo = EntityCheckInteraction(*one, *two);
                         char twoInteractsWithOne = EntityCheckInteraction(*two, *one);

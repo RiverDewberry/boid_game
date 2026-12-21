@@ -260,11 +260,13 @@ void RemoveBoidWithLookup(BoidSim * sim, size_t lookUpIndex)
 {
     sim->boidCount--;
 
+    if (lookUpIndex == sim->boidCount) return;
+
+    sim->boidLookupInverse[sim->boidLookup[sim->boidCount]] = lookUpIndex;
+
     sim->boidLookup[lookUpIndex] ^= sim->boidLookup[sim->boidCount];
     sim->boidLookup[sim->boidCount] ^= sim->boidLookup[lookUpIndex];
     sim->boidLookup[lookUpIndex] ^= sim->boidLookup[sim->boidCount];
-
-    sim->boidLookupInverse[sim->boidLookup[lookUpIndex]] = lookUpIndex;
 }
 
 /* unexposed function defs */
