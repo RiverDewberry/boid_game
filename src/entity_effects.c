@@ -3,6 +3,7 @@
 
 #include "entities/player.h"
 #include "entities/runner.h"
+#include "entities/boid.h"
 
 /* macros */
 
@@ -31,6 +32,15 @@ char CanDamageEntity(Entity * source, Entity * target)
             if (areAllies) break;
 
             if (target->type == PLAYER_ENTITY) return 1;
+            if (target->type == RUNNER_ENTITY) return 1;
+            if (target->type == BOID_ENTITY) return 1;
+            break;
+
+        case BOID_ENTITY:
+
+            if (target->type == PLAYER_ENTITY) return 1;
+            if (target->type == RUNNER_ENTITY) return 1;
+            if (target->type == BOID_ENTITY) return 1;
             break;
     }
 
@@ -53,6 +63,13 @@ float DamageEntity(Entity * source, Entity * target, float amount)
         case RUNNER_ENTITY:
 
             healthPtr = &((RunnerData *) target->data)->health;
+            STD_DMG(healthPtr, amount, retval);
+
+            break;
+
+        case BOID_ENTITY:
+
+            healthPtr = &((BoidEntityData *) target->data)->health;
             STD_DMG(healthPtr, amount, retval);
 
             break;

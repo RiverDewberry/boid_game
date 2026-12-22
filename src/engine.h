@@ -17,7 +17,10 @@ typedef enum EntityType {
 
     // A basic entity that just runs towards a target entity and crashes into
     // it, dealing damage to both itself and the target
-    RUNNER_ENTITY
+    RUNNER_ENTITY,
+
+    // An entity in a boid sim, behaves much like a runner
+    BOID_ENTITY
 } EntityType;
 
 typedef struct Hitbox {
@@ -84,11 +87,14 @@ typedef struct GameState {
     float timeCounter;
 
     GameScreen screen;
+    Camera2D cam;
 
     Keybind upKey;
     Keybind downKey;
     Keybind leftKey;
     Keybind rightKey;
+
+    Keybind shootKey;
 
     Difficulty selectedDifficulty;
 

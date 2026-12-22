@@ -60,7 +60,7 @@ float BoidDist(Boid one, Boid two);
 
 /* macros end */
 
-Boid BoidInit(float x, float y)
+Boid BoidInit(float x, float y, float maxSpeed, float linearAcc, float radAcc)
 {
     return (Boid) {
         .x = x,
@@ -68,7 +68,10 @@ Boid BoidInit(float x, float y)
         .dx = 0.0f,
         .dy = 0.0f,
         .r = 0.0f,
-        .theta = (float) ((float)rand()/(float)(RAND_MAX/3.141592f))*2.0f - 3.141592f};
+        .theta = (float) ((float)rand()/(float)(RAND_MAX/3.141592f))*2.0f - 3.141592f,
+        .maxSpeed = maxSpeed,
+        .maxLinearAcc = linearAcc,
+        .maxRadialAcc = radAcc};
 }
 
 BoidSim BoidSimInit(size_t initalCapacity, size_t resizeChunkSize)
@@ -98,11 +101,8 @@ BoidSim BoidSimInit(size_t initalCapacity, size_t resizeChunkSize)
     return retval;
 }
 
-void BoidSimRun(float dt, float tickSpeed, float * totalTime, BoidSim * sim);
-
-void BoidSimTick(float dt, BoidSim * sim)
+void BoidSimMove(BoidSim * sim, float dt)
 {
-
     // apply direction vecs
     for (
             size_t i = 0, index = sim->boidLookup[0];
@@ -114,6 +114,17 @@ void BoidSimTick(float dt, BoidSim * sim)
         sim->boids[index].x += (boid.dx + cosf(boid.theta) * boid.r) * dt;
         sim->boids[index].y += (boid.dy + sinf(boid.theta) * boid.r) * dt;
     }
+}
+
+void BoidSimMoveAtIndex(BoidSim * sim, size_t index, float dt)
+{
+    Boid boid = sim->boids[index];
+    sim->boids[index].x += (boid.dx + cosf(boid.theta) * boid.r) * dt;
+    sim->boids[index].y += (boid.dy + sinf(boid.theta) * boid.r) * dt;
+}
+
+void BoidSimTick(BoidSim * sim)
+{
 
     for (
             size_t i = 0, index = sim->boidLookup[0];
@@ -136,9 +147,9 @@ void BoidSimTick(float dt, BoidSim * sim)
                 sim->boids + index,
                 sim->goalX,
                 sim->goalY,
-                5.0f,
-                0.095f,
-                0.095f);
+                sim->boids[index].maxSpeed,
+                0.095f * sim->boids[index].maxLinearAcc,
+                0.095f * sim->boids[index].maxRadialAcc);
 
         float goalDistX = sim->boids[index].x - sim->goalX;
         float goalDistY = sim->boids[index].y - sim->goalY;
@@ -166,7 +177,7 @@ void BoidSimTick(float dt, BoidSim * sim)
                         sim->boids + index,
                         sim->boids[jndex].x,
                         sim->boids[jndex].y,
-                        5.0f,
+                        sim->boids[index].maxSpeed,
                         0.0f,
                         0.02f * 25.0f / fmaxf(dist, 1.0f));
             }
@@ -191,7 +202,11 @@ void BoidSimTick(float dt, BoidSim * sim)
 
             localTheta /= nearbyBoids;
 
-            SteerBoidTowardsAngle(sim->boids + index, localTheta, 0.075f);
+            SteerBoidTowardsAngle(
+                    sim->boids + index,
+                    localTheta,
+                    0.075f * sim->boids[index].maxRadialAcc
+                    );
         }
     }
 }
@@ -246,6 +261,7 @@ size_t AddBoid(BoidSim * sim, Boid boid)
     }
 
     size_t boidId = sim->boidLookup[sim->boidCount];
+    sim->boidLookupInverse[boidId] = sim->boidCount;
     sim->boids[boidId] = boid;
     sim->boidCount++;
     return boidId;

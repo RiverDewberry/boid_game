@@ -1,4 +1,4 @@
-SRC=./src/*.c ./src/entities/*.c
+SRC=./src/*.c ./src/entities/*.c ./src/weapons/*.c
 INCLUDE=./src/
 CC=gcc
 CFLAGS=-Wall -O3

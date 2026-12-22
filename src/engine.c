@@ -2,6 +2,7 @@
 
 #include "./entities/player.h"
 #include "./entities/runner.h"
+#include "./entities/boid.h"
 
 #include "enemy_spawner.h"
 
@@ -50,6 +51,7 @@ GameState GameStateInit()
     retval.downKey = KeybindInit(KEY_S);
     retval.leftKey = KeybindInit(KEY_A);
     retval.rightKey = KeybindInit(KEY_D);
+    retval.shootKey = KeybindInit(KEY_SPACE);
 
     retval.screen = MAIN_MENU;
 
@@ -218,6 +220,7 @@ void PollGameStateInputs(GameState * gameState)
     KeybindPoll(&gameState->downKey);
     KeybindPoll(&gameState->leftKey);
     KeybindPoll(&gameState->rightKey);
+    KeybindPoll(&gameState->shootKey);
 }
 
 void ResetGameStatePolls(GameState * gameState)
@@ -226,6 +229,7 @@ void ResetGameStatePolls(GameState * gameState)
     KeybindReset(&gameState->downKey);
     KeybindReset(&gameState->leftKey);
     KeybindReset(&gameState->rightKey);
+    KeybindReset(&gameState->shootKey);
 }
 
 void EntityDeinit(Entity entity)
@@ -332,6 +336,7 @@ size_t AddEntity(EntityBuffer * buffer, Entity entity)
 
     size_t entityId = buffer->entityLookup[buffer->entityCount];
     buffer->entities[entityId] = entity;
+    buffer->entityLookupInverse[entityId] = buffer->entityCount;
     buffer->entityCount++;
     return entityId;
 }
@@ -405,6 +410,10 @@ void EntityDraw(GameState * state, Entity entity)
             RunnerDraw(state, entity);
             break;
 
+        case BOID_ENTITY:
+            BoidEntityDraw(state, entity);
+            break;
+
         default:
             break;
     }
@@ -419,6 +428,10 @@ void EntityMove(GameState * state, Entity * entity, float dt)
 
         case RUNNER_ENTITY:
             RunnerMove(state, entity, dt);
+            break;
+
+        case BOID_ENTITY:
+            BoidEntityMove(state, entity, dt);
             break;
 
         default:
@@ -437,6 +450,9 @@ void EntityTick(GameState * state, Entity * entity)
             RunnerTick(state, entity);
             break;
 
+        case BOID_ENTITY:
+            break;
+
         default:
             break;
     }
@@ -451,6 +467,10 @@ void EntityCollide(GameState * state, Entity * one, Entity * two)
 
         case RUNNER_ENTITY:
             RunnerCollide(state, one, two);
+            break;
+
+        case BOID_ENTITY:
+            BoidEntityCollide(state, one, two);
             break;
 
         default:
@@ -476,6 +496,10 @@ void EntityCheckDeath(GameState * state, Entity * entity)
 
         case RUNNER_ENTITY:
             RunnerCheckDeath(state, entity);
+            break;
+
+        case BOID_ENTITY:
+            BoidEntityCheckDeath(state, entity);
             break;
 
         default:
@@ -640,6 +664,28 @@ char EntityCheckInteraction(Entity one, Entity two)
 
                 case RUNNER_ENTITY:
                     return 1;
+
+                case BOID_ENTITY:
+                    return areEnemies;
+
+                default:
+                    break;
+            }
+
+            break;
+
+        case BOID_ENTITY:
+
+            switch (two.type)
+            {
+                case PLAYER_ENTITY:
+                    return areEnemies;
+
+                case RUNNER_ENTITY:
+                    return areEnemies;
+
+                case BOID_ENTITY:
+                    return areEnemies;
 
                 default:
                     break;

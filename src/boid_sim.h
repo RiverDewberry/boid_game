@@ -11,6 +11,10 @@ typedef struct Boid {
     float theta; // angle currently facing
     float oldTheta; // angle previously facing
     float r; // speed in direction of theta
+    
+    float maxSpeed;
+    float maxLinearAcc;
+    float maxRadialAcc;
 } Boid;
 
 typedef struct BoidSim {
@@ -25,11 +29,12 @@ typedef struct BoidSim {
     float goalY;
 } BoidSim;
 
-Boid BoidInit(float x, float y);
+Boid BoidInit(float x, float y, float maxSpeed, float linearAcc, float radAcc);
 
 BoidSim BoidSimInit(size_t initalCapacity, size_t resizeChunkSize);
-void BoidSimRun(float dt, float tickSpeed, float * totalTime, BoidSim * sim);
-void BoidSimTick(float dt, BoidSim * sim);
+void BoidSimMove(BoidSim * sim, float dt);
+void BoidSimMoveAtIndex(BoidSim * sim, size_t index, float dt);
+void BoidSimTick(BoidSim * sim);
 void BoidSimDeinit(BoidSim sim);
 
 size_t AddBoid(BoidSim * sim, Boid boid);

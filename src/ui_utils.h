@@ -3,7 +3,9 @@
 
 #include <raylib.h>
 
-char IsMouseOverBox(Rectangle box);
+Camera2D TargetScreenSpace(float width, float height);
+
+char IsMouseOverBox(Camera2D cam, Rectangle box);
 void DrawTextBox(Rectangle box, char * text, float fontSize, Color backgroundColor, Color textColor);
 
 #endif

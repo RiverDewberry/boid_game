@@ -9,14 +9,32 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+/* internal types */
+
+typedef enum EnemyType {
+    BASIC_RUNNER,
+    MINI_RUNNER_SWARM,
+    RUNNER_ASSASSIN,
+    RUNNER_ORBITER
+} EnemyType;
+
+/* internal types end */
+
 /* function decls */
 
 void PrepareWave(GameState * state, int waveSize);
 void EndWave(GameState * state, int waveSize);
 
-char SpawnWaveEnemy(GameState * state, EntityType type);
+char SpawnWaveEnemy(GameState * state, EnemyType type);
 
-Vector2 GetSpawnCoords(GameState * state, float dist);
+void SpawnRunner(GameState * state, RunnerInitParams initParams, float dist);
+
+void SpawnBasicRunner(GameState * state);
+void SpawnMiniRunnerSwarm(GameState * state);
+void SpawnRunnerAssassin(GameState * state);
+void SpawnRunnerOrbiter(GameState * state);
+
+Vector2 GetSpawnCoords(GameState * state, float dist, float * theta);
 
 /* function decls end */
 
@@ -45,10 +63,18 @@ void EnemySpawnerTick(GameState * state)
 {
     if (state->spawner.waveCounter == 0)
     {
-        PrepareWave(state, 10);
+        PrepareWave(state, 15);
     }
 
-    while (SpawnWaveEnemy(state, RUNNER_ENTITY));
+    SpawnWaveEnemy(state, MINI_RUNNER_SWARM);
+    SpawnWaveEnemy(state, MINI_RUNNER_SWARM);
+    SpawnWaveEnemy(state, RUNNER_ORBITER);
+    SpawnWaveEnemy(state, RUNNER_ORBITER);
+    SpawnWaveEnemy(state, RUNNER_ORBITER);
+    SpawnWaveEnemy(state, RUNNER_ASSASSIN);
+    SpawnWaveEnemy(state, RUNNER_ASSASSIN);
+
+
 }
 
 void EnemySpawnerUpdateDeaths(GameState * state)
@@ -84,54 +110,125 @@ void EndWave(GameState * state, int waveSize)
     state->spawner.waveDeathStatus = NULL;
 }
 
-char SpawnWaveEnemy(GameState * state, EntityType type)
+char SpawnWaveEnemy(GameState * state, EnemyType type)
 {
     if (state->spawner.waveSize == state->spawner.enemiesSpawned) return 0;
 
-    RunnerInitParams runnerInit = (RunnerInitParams) {
-        .health = 10.0f,
-        .maxLinearAcc = 0.2f,
-        .maxRadialAcc = 0.04f,
-        .dims.x = 5.0f,
-        .dims.y = 5.0f,
-        .maxSpeed = 3.5f
-    };
-
-    Entity newEnemy;
-    size_t newEnemyIndex;
-
     switch (type)
     {
-        case RUNNER_ENTITY:
+        case BASIC_RUNNER:
+            SpawnBasicRunner(state);
+            break;
 
-            newEnemy = RunnerInit(
-                    state->playerRef,
-                    runnerInit,
-                    GetSpawnCoords(state, 400.0f));
+        case MINI_RUNNER_SWARM:
+            SpawnMiniRunnerSwarm(state);
+            break;
 
-            newEnemyIndex = AddEntity(&state->enemyTeam, newEnemy);
+        case RUNNER_ASSASSIN:
+            SpawnRunnerAssassin(state);
+            break;
 
-            state->spawner.wave[state->spawner.enemiesSpawned] = EntityRefInit(
-                    state, state->enemyTeam.entities + newEnemyIndex);
-
-            state->spawner.enemiesSpawned++;
-
-            return 1;
+        case RUNNER_ORBITER:
+            SpawnRunnerOrbiter(state);
+            break;
 
         default:
-            break;
+            return 0;
     }
 
-    return 0;
+    return 1;
 }
 
-Vector2 GetSpawnCoords(GameState * state, float dist)
+void SpawnRunner(GameState * state, RunnerInitParams initParams, float dist)
 {
-    float theta = (float) ((float)rand()/(float)(RAND_MAX/3.141592f))*2.0f - 3.141592f;
+    if (state->spawner.waveSize == state->spawner.enemiesSpawned) return;
+
+    float theta;
+
+    Entity newEnemy = RunnerInit(
+            state->playerRef,
+            initParams,
+            GetSpawnCoords(state, dist, &theta));
+
+    theta += 3.1415926f;
+    if (theta > 3.1415926f) theta -= 3.1415926f * 2.0f;
+
+    ((RunnerData *) newEnemy.data)->theta = theta;
+
+    size_t newEnemyIndex = AddEntity(&state->enemyTeam, newEnemy);
+
+    state->spawner.wave[state->spawner.enemiesSpawned] = EntityRefInit(
+            state, state->enemyTeam.entities + newEnemyIndex);
+
+    state->spawner.enemiesSpawned++;
+}
+
+void SpawnBasicRunner(GameState * state)
+{
+    RunnerInitParams runnerInit = (RunnerInitParams) {
+        .health = 2.0f,
+            .maxLinearAcc = 0.2f,
+            .maxRadialAcc = 0.04f,
+            .dims.x = 7.0f,
+            .dims.y = 7.0f,
+            .maxSpeed = 1.5f
+    };
+
+    SpawnRunner(state, runnerInit, 350.0f);
+}
+
+void SpawnMiniRunnerSwarm(GameState * state)
+{
+    RunnerInitParams runnerInit = (RunnerInitParams) {
+        .health = 1.5f,
+            .maxLinearAcc = 0.15f,
+            .maxRadialAcc = 0.03f,
+            .dims.x = 4.0f,
+            .dims.y = 4.0f,
+            .maxSpeed = 1.0f
+    };
+
+    for (int i = 0; i < 5; i++)
+    {
+        SpawnRunner(state, runnerInit, 350.0f + 50.0f * i);
+    }
+}
+
+void SpawnRunnerAssassin(GameState * state)
+{
+    RunnerInitParams runnerInit = (RunnerInitParams) {
+        .health = 25.0f,
+            .maxLinearAcc = 0.05f,
+            .maxRadialAcc = 0.05f,
+            .dims.x = 10.0f,
+            .dims.y = 10.0f,
+            .maxSpeed = 2.5f
+    };
+
+    SpawnRunner(state, runnerInit, 350.0f);
+}
+
+void SpawnRunnerOrbiter(GameState * state)
+{
+    RunnerInitParams runnerInit = (RunnerInitParams) {
+        .health = 1.0f,
+            .maxLinearAcc = 1.0f,
+            .maxRadialAcc = 0.001f,
+            .dims.x = 6.0f,
+            .dims.y = 6.0f,
+            .maxSpeed = 3.5f
+    };
+
+    SpawnRunner(state, runnerInit, 750.0f);
+}
+
+Vector2 GetSpawnCoords(GameState * state, float dist, float * theta)
+{
+    *theta = (float) ((float)rand()/(float)(RAND_MAX/3.141592f))*2.0f - 3.141592f;
 
     return (Vector2) {
-        .x = cosf(theta) * dist + 250.0f,
-        .y = sinf(theta) * dist + 250.0f,
+        .x = cosf(*theta) * dist + 250.0f,
+        .y = sinf(*theta) * dist + 250.0f
     };
 }
 

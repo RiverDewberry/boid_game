@@ -4,6 +4,7 @@
 #include <raylib.h>
 
 #include "../engine.h"
+#include "../weapons.h"
 
 typedef struct PlayerData {
     Rectangle area;
@@ -12,6 +13,8 @@ typedef struct PlayerData {
     Hitbox hbox;
 
     float health;
+
+    Weapon weapon;
 } PlayerData;
 
 Entity PlayerInit(void);

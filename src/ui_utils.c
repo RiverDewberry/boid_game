@@ -1,10 +1,34 @@
 #include "ui_utils.h"
 
+#include <math.h>
 #include <raylib.h>
 
-char IsMouseOverBox(Rectangle box)
+Camera2D TargetScreenSpace(float width, float height)
+{
+    Camera2D retval;
+
+    float scale = fminf(
+            GetScreenWidth()/width,
+            GetScreenHeight()/height
+            );
+
+    retval.offset = (Vector2) {
+            .x = 0.5 * (GetScreenWidth() - scale * width),
+            .y = 0.5 * (GetScreenHeight() - scale * height),
+    };
+
+    retval.rotation = 0.0f;
+    retval.target.x = 0.0f;
+    retval.target.y = 0.0f;
+    retval.zoom = scale;
+
+    return retval;
+}
+
+char IsMouseOverBox(Camera2D cam, Rectangle box)
 {
     Vector2 mousePos = GetMousePosition();
+    mousePos = GetScreenToWorld2D(mousePos, cam);
     return CheckCollisionPointRec(mousePos, box);
 }
 

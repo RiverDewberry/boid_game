@@ -1,6 +1,7 @@
 #include "player.h"
 #include "../engine.h"
 #include "../keybind.h"
+#include "../weapons.h"
 
 #include <math.h>
 #include <raylib.h>
@@ -24,6 +25,8 @@ Entity PlayerInit(void)
 
     player->health = 100.0f;
 
+    player->weapon = WeaponInit(BOID_SWARM);
+
     return (Entity) {
         .hitbox = &player->hbox,
         .team = PLAYER_TEAM,
@@ -35,6 +38,8 @@ Entity PlayerInit(void)
 
 void PlayerDeinit(Entity entity)
 {
+    WeaponDeinit(((PlayerData *)entity.data)->weapon);
+
     free(entity.data);
 }
 
@@ -50,6 +55,8 @@ void PlayerDraw(GameState * state, Entity player)
     velocityIndicator.width = 10.0f;
 
     DrawRectangleRec(velocityIndicator, SKYBLUE);
+
+    WeaponDraw(state, p->weapon);
 }
 
 void PlayerMove(GameState * state, Entity * player, float dt)
@@ -62,6 +69,8 @@ void PlayerMove(GameState * state, Entity * player, float dt)
     if (p->area.y < 0.0f) p->area.y = 0.0f;
     if (p->area.x + p->area.width > 500.0f) p->area.x = 500.0f - p->area.width;
     if (p->area.y + p->area.height > 500.0f) p->area.y = 500.0f - p->area.height;
+
+    WeaponMove(state, p->weapon, dt);
 }
 
 void PlayerTick(GameState * state, Entity * player)
@@ -106,6 +115,8 @@ void PlayerTick(GameState * state, Entity * player)
         p->velocity.x += acc.x;
         p->velocity.y += acc.y;
     }
+
+    WeaponTick(state, p->weapon);
 }
 
 void PlayerCollide(GameState * state, Entity * player, Entity * other)

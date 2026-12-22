@@ -5,7 +5,6 @@
 #include <raylib.h>
 #include <stddef.h>
 #include <stdlib.h>
-#include <stdio.h>
 #include <math.h>
 
 /* macros */
@@ -66,6 +65,35 @@ void RunnerDraw(GameState * state, Entity runner)
 {
     RunnerData * r = (RunnerData *) runner.data;
     DrawRectangleRec(r->area, MAROON);
+
+    float relativeSpeed = r->speed / r->maxSpeed;
+
+    Vector2 rCenter;
+    rCenter.x = r->area.x + 0.5f * r->area.width;
+    rCenter.y = r->area.y + 0.5f * r->area.height;
+
+    float dx = cosf(r->theta);
+    float dy = sinf(r->theta);
+    float tdx = cosf(r->theta + 3.1415926f * 0.5f);
+    float tdy = sinf(r->theta + 3.1415926f * 0.5f);
+
+    Vector2 p1;
+    Vector2 p2;
+    Vector2 p3;
+    Vector2 p4;
+
+    p1.x = 0.5f * r->area.width * dx * (0.5f * relativeSpeed + 0.5f) + rCenter.x;
+    p1.y = 0.5f * r->area.height * dy * (0.5f * relativeSpeed + 0.5f) + rCenter.y;
+    p2.x = 0.5f * r->area.width * dx * (0.5f * relativeSpeed - 0.5f) + rCenter.x;
+    p2.y = 0.5f * r->area.height * dy * (0.5f * relativeSpeed - 0.5f) + rCenter.y;
+    p3.x = 0.5f * r->area.width * tdx * 0.4f + rCenter.x;
+    p3.y = 0.5f * r->area.height * tdy * 0.4f + rCenter.y;
+    p4.x = 0.5f * r->area.width * tdx * -0.4f + rCenter.x;
+    p4.y = 0.5f * r->area.height * tdy * -0.4f + rCenter.y;
+
+    DrawTriangle(p1, p2, p3, PINK);
+    DrawTriangle(p1, p4, p2, PINK);
+
     return;
 }
 
@@ -125,7 +153,6 @@ void RunnerCollide(GameState * state, Entity * runner, Entity * other)
 
         if (r->health == 0.0f)
         {
-            printf("%d auch tod\n", runner->isDead);
             KillEntity(runner, 0);
         }
 
@@ -143,6 +170,7 @@ void RunnerCollide(GameState * state, Entity * runner, Entity * other)
             r->speed = fmin(r->speed, o->speed);
             r->maxLinearAcc = fmax(o->maxLinearAcc, r->maxLinearAcc) + 0.25 * fmin(o->maxLinearAcc, r->maxLinearAcc);
             r->maxRadialAcc = fmax(o->maxRadialAcc, r->maxRadialAcc) + 0.25 * fmin(o->maxRadialAcc, r->maxRadialAcc);
+            r->maxSpeed = fmax(o->maxSpeed, r->maxSpeed) + 0.25 * fmin(o->maxSpeed, r->maxSpeed);
 
             float newWidth = fmax(o->area.width, r->area.width) + 0.25 * fmin(o->area.width, r->area.width);
             float newHeight = fmax(o->area.height, r->area.height) + 0.25 * fmin(o->area.height, r->area.height);
@@ -169,7 +197,6 @@ void RunnerCheckDeath(GameState * state, Entity * runner)
     RunnerData * r = (RunnerData *) runner->data;
     if (EntityRefToPtr(r->target)->isDead || r->health <= 0.0f || r->merging == 1)
     {
-        printf("tod :< \n");
         KillEntity(runner, 1);
     }
 

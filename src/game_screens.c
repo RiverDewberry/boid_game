@@ -108,7 +108,7 @@ void UpdateMainMenu(GameState * state)
         .height = 75.0f
     };
 
-    char mouseOverStart = IsMouseOverBox(startGame);
+    char mouseOverStart = IsMouseOverBox(state->cam, startGame);
 
     DrawTextBox(
             startGame,
@@ -124,15 +124,10 @@ void UpdateMainMenu(GameState * state)
 
 void UpdateInGame(GameState * state)
 {
-    //UpdateGameState(
-    //        state,
-    //        &state->timeCounter,
-    //        (float) state->targetTps / (float) state->targetFps
-    //        );
     UpdateGameState(
             state,
             &state->timeCounter,
-            1.0f
+            (float) state->targetTps / (float) state->targetFps
             );
 
     DrawGameState(state);
