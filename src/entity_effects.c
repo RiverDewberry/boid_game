@@ -42,6 +42,9 @@ char CanDamageEntity(Entity * source, Entity * target)
             if (target->type == RUNNER_ENTITY) return 1;
             if (target->type == BOID_ENTITY) return 1;
             break;
+
+        case BOID_SWARM_ENTITY:
+            break;
     }
 
     return 0;
@@ -72,6 +75,9 @@ float DamageEntity(Entity * source, Entity * target, float amount)
             healthPtr = &((BoidEntityData *) target->data)->health;
             STD_DMG(healthPtr, amount, retval);
 
+            break;
+
+        case BOID_SWARM_ENTITY:
             break;
     }
 

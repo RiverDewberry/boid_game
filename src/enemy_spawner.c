@@ -12,10 +12,10 @@
 /* internal types */
 
 typedef enum EnemyType {
-    BASIC_RUNNER,
-    MINI_RUNNER_SWARM,
-    RUNNER_ASSASSIN,
-    RUNNER_ORBITER
+    BASIC_RUNNER = 0,
+    MINI_RUNNER_SWARM = 1,
+    RUNNER_ASSASSIN = 2,
+    RUNNER_ORBITER = 3
 } EnemyType;
 
 /* internal types end */
@@ -24,6 +24,11 @@ typedef enum EnemyType {
 
 void PrepareWave(GameState * state, int waveSize);
 void EndWave(GameState * state, int waveSize);
+
+void GetMainSpawningOdds(GameState * state);
+void GetBackupSpawningOdds(GameState * state);
+
+size_t GetIndexFromOdds(float * odds, size_t size);
 
 char SpawnWaveEnemy(GameState * state, EnemyType type);
 
@@ -44,7 +49,6 @@ EnemySpawner EnemySpawnerInit(Difficulty difficulty)
         .difficulty = difficulty,
         .roundCounter = 0,
         .waveCounter = 0,
-        .timeInGame = 0,
         .timeSinceWave = 0,
         .waveSize = 0,
         .enemiesSpawned = 0,
@@ -63,18 +67,17 @@ void EnemySpawnerTick(GameState * state)
 {
     if (state->spawner.waveCounter == 0)
     {
-        PrepareWave(state, 15);
+        PrepareWave(state, 200);
     }
 
-    SpawnWaveEnemy(state, MINI_RUNNER_SWARM);
-    SpawnWaveEnemy(state, MINI_RUNNER_SWARM);
-    SpawnWaveEnemy(state, RUNNER_ORBITER);
-    SpawnWaveEnemy(state, RUNNER_ORBITER);
-    SpawnWaveEnemy(state, RUNNER_ORBITER);
-    SpawnWaveEnemy(state, RUNNER_ASSASSIN);
-    SpawnWaveEnemy(state, RUNNER_ASSASSIN);
+    if ((state->spawner.timeSinceWave % 100) == 0)
+    {
+        GetMainSpawningOdds(state);
+        int index = GetIndexFromOdds(state->spawner.spawnOdds, 4);
+        SpawnWaveEnemy(state, index);
+    }
 
-
+    state->spawner.timeSinceWave++;
 }
 
 void EnemySpawnerUpdateDeaths(GameState * state)
@@ -108,6 +111,59 @@ void EndWave(GameState * state, int waveSize)
     free(state->spawner.waveDeathStatus);
     state->spawner.wave = NULL;
     state->spawner.waveDeathStatus = NULL;
+}
+
+void GetMainSpawningOdds(GameState * state)
+{
+    EnemySpawner * spawner = &state->spawner;
+
+    spawner->spawnOdds[BASIC_RUNNER] = 1.0f + 0.0001f * spawner->timeSinceWave;
+    spawner->spawnOdds[MINI_RUNNER_SWARM] = 0.5f + 0.0005f * spawner->timeSinceWave;
+
+    if (spawner->timeSinceWave + spawner->waveCounter * 25 + spawner->roundCounter * 50 < 1000)
+        spawner->spawnOdds[RUNNER_ASSASSIN] = 0.0f;
+    else spawner->spawnOdds[RUNNER_ASSASSIN] = 0.1f + 0.0002 * spawner->timeSinceWave + 0.01 * spawner->roundCounter;
+
+    if (spawner->timeSinceWave + spawner->waveCounter * 25 + spawner->roundCounter * 50 < 500)
+        spawner->spawnOdds[RUNNER_ORBITER] = 0.0f;
+    else spawner->spawnOdds[RUNNER_ORBITER] = 0.2f + 0.0002 * spawner->timeSinceWave + 0.02 * spawner->roundCounter;
+}
+
+void GetBackupSpawningOdds(GameState * state)
+{
+    EnemySpawner * spawner = &state->spawner;
+
+    spawner->spawnOdds[BASIC_RUNNER] = 0.25f + 0.0002f * spawner->timeSinceWave;
+    spawner->spawnOdds[MINI_RUNNER_SWARM] = 0.5f + 0.0005f * spawner->timeSinceWave;
+
+    if (spawner->timeSinceWave + spawner->waveCounter * 25 + spawner->roundCounter * 50 < 2500)
+        spawner->spawnOdds[RUNNER_ASSASSIN] = 0.0f;
+    else spawner->spawnOdds[RUNNER_ASSASSIN] = 0.1f + 0.0001 * spawner->timeSinceWave + 0.01 * spawner->roundCounter;
+
+    if (spawner->timeSinceWave + spawner->waveCounter * 25 + spawner->roundCounter * 50 < 100)
+        spawner->spawnOdds[RUNNER_ORBITER] = 0.0f;
+    else spawner->spawnOdds[RUNNER_ORBITER] = 0.5f + 0.001 * spawner->timeSinceWave + 0.04 * spawner->roundCounter;
+}
+
+size_t GetIndexFromOdds(float * odds, size_t size)
+{
+    float sum = 0.0f;
+
+    for (size_t i = 0; i < size; i++)
+    {
+        sum += odds[i];
+    }
+
+    float random = (float) ((float)rand()/(float)(RAND_MAX/sum));
+
+    for (size_t i = 0; i < size; i++)
+    {
+        random -= odds[i];
+
+        if (random <= 0) return i;
+    }
+
+    return 0;
 }
 
 char SpawnWaveEnemy(GameState * state, EnemyType type)

@@ -3,7 +3,7 @@
 
 #include "weapons/boid_swarmer.h"
 
-Weapon WeaponInit(WeaponType type)
+Weapon WeaponInit(GameState * state, WeaponType type)
 {
     Weapon retval;
     retval.type = type;
@@ -13,7 +13,7 @@ Weapon WeaponInit(WeaponType type)
         case BOID_SWARM:
 
             retval.data = malloc(sizeof(BoidSwarmer));
-            *(BoidSwarmer *) retval.data = BoidSwarmerInit();
+            *(BoidSwarmer *) retval.data = BoidSwarmerInit(state);
 
             break;
 

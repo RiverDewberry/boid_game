@@ -1,5 +1,6 @@
 #include "game_screens.h"
 #include "engine.h"
+#include "enemy_spawner.h"
 
 #include "entities/player.h"
 
@@ -77,6 +78,7 @@ void EnterInGame(GameState * state)
     state->enemyTeam = EntityBufferInit(256, 128);
 
     state->screen = IN_GAME;
+    state->spawner = EnemySpawnerInit(NORMAL_DIFFFICULTY);
 
     CreatePlayerInGame(state);
 }

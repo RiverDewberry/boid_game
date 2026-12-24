@@ -17,7 +17,7 @@ typedef struct PlayerData {
     Weapon weapon;
 } PlayerData;
 
-Entity PlayerInit(void);
+Entity PlayerInit(GameState * state);
 void PlayerDeinit(Entity entity);
 
 void PlayerDraw(GameState * state, Entity player);

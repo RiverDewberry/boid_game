@@ -3,6 +3,7 @@
 #include "./entities/player.h"
 #include "./entities/runner.h"
 #include "./entities/boid.h"
+#include "./entities/boidSim.h"
 
 #include "enemy_spawner.h"
 
@@ -451,6 +452,11 @@ void EntityTick(GameState * state, Entity * entity)
             break;
 
         case BOID_ENTITY:
+            BoidEntityTick(state, entity);
+            break;
+
+        case BOID_SWARM_ENTITY:
+            BoidSwarmEntityTick(state, entity);
             break;
 
         default:
@@ -500,6 +506,10 @@ void EntityCheckDeath(GameState * state, Entity * entity)
 
         case BOID_ENTITY:
             BoidEntityCheckDeath(state, entity);
+            break;
+
+        case BOID_SWARM_ENTITY:
+            BoidSwarmEntityCheckDeath(state, entity);
             break;
 
         default:

@@ -12,7 +12,7 @@ typedef struct Weapon {
     void * data;
 } Weapon;
 
-Weapon WeaponInit(WeaponType type);
+Weapon WeaponInit(GameState * state, WeaponType type);
 void WeaponDeinit(Weapon weapon);
 
 void WeaponDraw(GameState * state, Weapon weapon);

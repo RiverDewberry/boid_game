@@ -20,7 +20,10 @@ typedef enum EntityType {
     RUNNER_ENTITY,
 
     // An entity in a boid sim, behaves much like a runner
-    BOID_ENTITY
+    BOID_ENTITY,
+
+    // An entity that holds a boid swarm
+    BOID_SWARM_ENTITY
 } EntityType;
 
 typedef struct Hitbox {
@@ -65,7 +68,6 @@ typedef struct EnemySpawner {
     int roundCounter;
 
     int waveCounter;
-    int timeInGame;
     int timeSinceWave;
 
     size_t waveSize;
@@ -73,6 +75,7 @@ typedef struct EnemySpawner {
     EntityRef * wave;
     char * waveDeathStatus;
 
+    float spawnOdds[4];
 } EnemySpawner;
 
 typedef enum GameScreen {

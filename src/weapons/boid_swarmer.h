@@ -6,19 +6,20 @@
 #include <raylib.h>
 
 typedef struct BoidSwarmer {
-    BoidSim sim;
+    EntityRef sim;
     size_t maxBoids;
     int timeSinceLastSpawn;
     int spawnRate;
     int damage;
 
+    float scaleFactor;
     float theta;
     float r;
 
     Vector2 velocity;
 } BoidSwarmer;
 
-BoidSwarmer BoidSwarmerInit();
+BoidSwarmer BoidSwarmerInit(GameState * state);
 void BoidSwarmerDenit(BoidSwarmer swarmer);
 
 void BoidSwarmerDraw(GameState * state, BoidSwarmer * swarmer);

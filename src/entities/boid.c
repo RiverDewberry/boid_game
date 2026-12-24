@@ -2,6 +2,7 @@
 #include "../engine.h"
 #include "../entity_effects.h"
 #include "../boid_sim.h"
+#include "boidSim.h"
 
 #include <raylib.h>
 #include <stddef.h>
@@ -18,7 +19,7 @@
 
 Entity BoidEntityInit(
         Team team,
-        BoidSim * sim,
+        EntityRef swarm,
         BoidEntityInitParams params,
         Vector2 startingPos
         )
@@ -36,16 +37,18 @@ Entity BoidEntityInit(
     b->hbox.rects = &b->area;
 
     Boid newBoid = BoidInit(
-            startingPos.x,
-            startingPos.y,
+            startingPos.x * params.scaleFactor,
+            startingPos.y * params.scaleFactor,
             params.maxSpeed,
             params.maxLinearAcc,
             params.maxRadialAcc);
 
     b->health = params.health;
-    b->sim = sim;
+    b->swarm = swarm;
+    b->scaleFactor = params.scaleFactor;
 
-    b->index = AddBoid(sim, newBoid);
+    b->index = AddBoid(
+            &((BoidSwarmEntityData *) EntityRefToPtr(swarm)->data)->sim, newBoid);
 
     return (Entity) {
         .data = b,
@@ -61,6 +64,17 @@ void BoidEntityDeinit(Entity entity)
     return;
 }
 
+void BoidEntityTick(GameState * state, Entity * boid)
+{
+    BoidEntityData * b = (BoidEntityData *) boid->data;
+
+    if(EntityRefToPtr(b->swarm)->isDead != 0)
+    {
+        KillEntity(boid, 0);
+        return;
+    }
+}
+
 void BoidEntityDraw(GameState * state, Entity boid)
 {
     BoidEntityData * b = (BoidEntityData *) boid.data;
@@ -73,11 +87,13 @@ void BoidEntityMove(GameState * state, Entity * boid, float dt)
 {
     BoidEntityData * b = (BoidEntityData *) boid->data;
 
-    BoidSimMoveAtIndex(b->sim, b->index, dt);
-    Boid bd = b->sim->boids[b->index];
+    BoidSim * s = &((BoidSwarmEntityData *) EntityRefToPtr(b->swarm)->data)->sim;
 
-    b->area.x = bd.x - 0.5f * b->area.width;
-    b->area.y = bd.y - 0.5f * b->area.height;
+    BoidSimMoveAtIndex(s, b->index, dt);
+    Boid bd = s->boids[b->index];
+
+    b->area.x = bd.x / b->scaleFactor - 0.5f * b->area.width;
+    b->area.y = bd.y / b->scaleFactor - 0.5f * b->area.height;
 
     return;
 }
@@ -85,6 +101,7 @@ void BoidEntityMove(GameState * state, Entity * boid, float dt)
 void BoidEntityCollide(GameState * state, Entity * boid, Entity * other)
 {
     BoidEntityData * b = (BoidEntityData *) boid->data;
+    BoidSim * s = &((BoidSwarmEntityData *) EntityRefToPtr(b->swarm)->data)->sim;
 
     if (CanDamageEntity(boid, other))
     {
@@ -93,9 +110,8 @@ void BoidEntityCollide(GameState * state, Entity * boid, Entity * other)
         if (b->health == 0.0f)
         {
             KillEntity(boid, 0);
-            RemoveBoid(b->sim, b->index);
+            RemoveBoid(s, b->index);
         }
-
     }
 
     return;
@@ -104,10 +120,19 @@ void BoidEntityCollide(GameState * state, Entity * boid, Entity * other)
 void BoidEntityCheckDeath(GameState * state, Entity * boid)
 {
     BoidEntityData * b = (BoidEntityData *) boid->data;
+
+    if(EntityRefToPtr(b->swarm)->isDead != 0)
+    {
+        KillEntity(boid, 1);
+        return;
+    }
+
+    BoidSim * s = &((BoidSwarmEntityData *) EntityRefToPtr(b->swarm)->data)->sim;
+
     if (b->health <= 0.0f)
     {
         KillEntity(boid, 1);
-        RemoveBoid(b->sim, b->index);
+        RemoveBoid(s, b->index);
     }
 
     return;

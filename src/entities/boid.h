@@ -9,11 +9,12 @@
 typedef struct BoidEntityData {
     Rectangle area;
     Hitbox hbox;
+    float scaleFactor;
 
     float health;
 
     size_t index;
-    BoidSim * sim;
+    EntityRef swarm;
 } BoidEntityData;
 
 typedef struct BoidEntityInitParams {
@@ -21,12 +22,13 @@ typedef struct BoidEntityInitParams {
     float maxLinearAcc;
     float maxRadialAcc;
     float health;
+    float scaleFactor;
     Vector2 dims;
 } BoidEntityInitParams;
 
 Entity BoidEntityInit(
         Team team,
-        BoidSim * sim,
+        EntityRef swarm,
         BoidEntityInitParams params,
         Vector2 startingPos
         );
@@ -35,6 +37,7 @@ void BoidEntityDeinit(Entity entity);
 
 void BoidEntityDraw(GameState * state, Entity boid);
 
+void BoidEntityTick(GameState * state, Entity * boid);
 void BoidEntityMove(GameState * state, Entity * boid, float dt);
 void BoidEntityCollide(GameState * state, Entity * boid, Entity * other);
 void BoidEntityCheckDeath(GameState * state, Entity * boid);

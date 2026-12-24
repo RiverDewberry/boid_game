@@ -6,7 +6,7 @@
 #include <math.h>
 #include <raylib.h>
 
-Entity PlayerInit(void)
+Entity PlayerInit(GameState * state)
 {
     PlayerData * player = malloc(sizeof(PlayerData));
 
@@ -25,7 +25,7 @@ Entity PlayerInit(void)
 
     player->health = 100.0f;
 
-    player->weapon = WeaponInit(BOID_SWARM);
+    player->weapon = WeaponInit(state, BOID_SWARM);
 
     return (Entity) {
         .hitbox = &player->hbox,
@@ -135,7 +135,7 @@ void PlayerCheckDeath(GameState * state, Entity * player)
 
 void CreatePlayerInGame(GameState * state)
 {
-    Entity player = PlayerInit();
+    Entity player = PlayerInit(state);
     size_t playerIndex = AddEntity(&state->playerTeam, player);
     state->playerRef = EntityRefInit(state, state->playerTeam.entities + playerIndex);
 }
