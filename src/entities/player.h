@@ -13,6 +13,7 @@ typedef struct PlayerData {
     Hitbox hbox;
 
     float health;
+    float maxHealth;
 
     Weapon weapon;
 } PlayerData;

@@ -53,6 +53,7 @@ GameState GameStateInit()
     retval.leftKey = KeybindInit(KEY_A);
     retval.rightKey = KeybindInit(KEY_D);
     retval.shootKey = KeybindInit(KEY_SPACE);
+    retval.pauseKey = KeybindInit(KEY_P);
 
     retval.screen = MAIN_MENU;
 
@@ -222,6 +223,7 @@ void PollGameStateInputs(GameState * gameState)
     KeybindPoll(&gameState->leftKey);
     KeybindPoll(&gameState->rightKey);
     KeybindPoll(&gameState->shootKey);
+    KeybindPoll(&gameState->pauseKey);
 }
 
 void ResetGameStatePolls(GameState * gameState)
@@ -231,6 +233,7 @@ void ResetGameStatePolls(GameState * gameState)
     KeybindReset(&gameState->leftKey);
     KeybindReset(&gameState->rightKey);
     KeybindReset(&gameState->shootKey);
+    KeybindReset(&gameState->pauseKey);
 }
 
 void EntityDeinit(Entity entity)

@@ -72,6 +72,7 @@ typedef struct EnemySpawner {
 
     size_t waveSize;
     size_t enemiesSpawned;
+    size_t enemiesAlive;
     EntityRef * wave;
     char * waveDeathStatus;
 
@@ -98,6 +99,8 @@ typedef struct GameState {
     Keybind rightKey;
 
     Keybind shootKey;
+
+    Keybind pauseKey;
 
     Difficulty selectedDifficulty;
 

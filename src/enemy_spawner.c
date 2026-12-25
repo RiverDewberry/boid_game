@@ -51,6 +51,7 @@ EnemySpawner EnemySpawnerInit(Difficulty difficulty)
         .waveCounter = 0,
         .timeSinceWave = 0,
         .waveSize = 0,
+        .enemiesAlive = 0,
         .enemiesSpawned = 0,
         .wave = NULL,
         .waveDeathStatus = NULL
@@ -89,6 +90,12 @@ void EnemySpawnerUpdateDeaths(GameState * state)
         state->spawner.waveDeathStatus[i] =
             EntityRefToPtr(state->spawner.wave[i])->isDead != 0;
     }
+
+    state->spawner.enemiesAlive = 0;
+    for (size_t i = 0; i < state->spawner.enemiesSpawned; i++)
+    {
+        state->spawner.enemiesAlive += 1 - state->spawner.waveDeathStatus[i];
+    }
 }
 
 /* function defs */
@@ -102,6 +109,8 @@ void PrepareWave(GameState * state, int waveSize)
     state->spawner.enemiesSpawned = 0;
     state->spawner.wave = malloc(sizeof(EntityRef) * waveSize);
     state->spawner.waveDeathStatus = malloc(waveSize);
+
+    for (size_t i = 0; i < waveSize; i++) state->spawner.waveDeathStatus[i] = 0;
 }
 
 void EndWave(GameState * state, int waveSize)
@@ -217,6 +226,7 @@ void SpawnRunner(GameState * state, RunnerInitParams initParams, float dist)
             state, state->enemyTeam.entities + newEnemyIndex);
 
     state->spawner.enemiesSpawned++;
+    state->spawner.enemiesAlive++;
 }
 
 void SpawnBasicRunner(GameState * state)

@@ -23,7 +23,8 @@ Entity PlayerInit(GameState * state)
     player->hbox.len = 1;
     player->hbox.rects = &player->area;
 
-    player->health = 100.0f;
+    player->health = 25.0f;
+    player->maxHealth = 25.0f;
 
     player->weapon = WeaponInit(state, BOID_SWARM);
 

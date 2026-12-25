@@ -9,6 +9,8 @@
 
 /* screen function decls */
 
+Color UiAdj(Color in);
+
 void EnterInGame(GameState * state);
 void ExitInGame(GameState * state);
 
@@ -72,6 +74,16 @@ void SetGameScreen(GameState * state, GameScreen screen)
 
 /* screen functions */
 
+Color UiAdj(Color in)
+{
+    return (Color) {
+        .a = 1.0f * in.a,
+        .r = in.r,
+        .g = in.g,
+        .b = in.b
+    };
+}
+
 void EnterInGame(GameState * state)
 {
     state->playerTeam = EntityBufferInit(256, 128);
@@ -133,11 +145,120 @@ void UpdateInGame(GameState * state)
             );
 
     DrawGameState(state);
+
+    DrawRectangle(26, 22, 122, 2, UiAdj(BLACK));
+
+    DrawRectangle(
+            26,
+            22,
+            122.0f - 122.0f * (float) (
+                state->spawner.enemiesSpawned - state->spawner.enemiesAlive
+                ) / (float) state->spawner.waveSize,
+            2,
+            UiAdj(GREEN));
+
+    DrawRectangle(
+            26,
+            22,
+            122.0f - 122.0f * (float) state->spawner.enemiesSpawned / (float) state->spawner.waveSize,
+            2,
+            UiAdj(RED));
+
+    DrawText("W", 10, 8, 20, UiAdj(BLACK));
+    DrawText("ave remaining", 26, 4, 20, UiAdj(BLACK));
+
+    PlayerData * p = (PlayerData *) EntityRefToPtr(state->playerRef)->data;
+
+    DrawText("Health", 10, 26, 20, UiAdj(BLACK));
+    DrawRectangle(10, 44, 64, 2, UiAdj(RED));
+    DrawRectangle(
+            10,
+            44,
+            64.0f * (float) p->health / (float) p->maxHealth,
+            2,
+            UiAdj(GREEN));
+
+    KeybindPoll(&state->pauseKey);
+    if (IS_DOWN(state->pauseKey.keyinfo))
+    {
+        KeybindReset(&state->pauseKey);
+        SetGameScreen(state, IN_GAME_PAUSED);
+    }
+    KeybindReset(&state->pauseKey);
 }
 
 void UpdateInGamePaused(GameState * state)
 {
-    UpdateInGame(state);
+    DrawGameState(state);
+
+    DrawRectangle(26, 22, 122, 2, UiAdj(BLACK));
+
+    DrawRectangle(
+            26,
+            22,
+            122.0f - 122.0f * (float) (
+                state->spawner.enemiesSpawned - state->spawner.enemiesAlive
+                ) / (float) state->spawner.waveSize,
+            2,
+            UiAdj(GREEN));
+
+    DrawRectangle(
+            26,
+            22,
+            122.0f - 122.0f * (float) state->spawner.enemiesSpawned / (float) state->spawner.waveSize,
+            2,
+            UiAdj(RED));
+
+    DrawText("W", 10, 8, 20, UiAdj(BLACK));
+    DrawText("ave remaining", 26, 4, 20, UiAdj(BLACK));
+
+    PlayerData * p = (PlayerData *) EntityRefToPtr(state->playerRef)->data;
+
+    DrawText("Health", 10, 26, 20, UiAdj(BLACK));
+    DrawRectangle(10, 44, 64, 2, UiAdj(RED));
+    DrawRectangle(
+            10,
+            44,
+            64.0f * (float) p->health / (float) p->maxHealth,
+            2,
+            UiAdj(GREEN));
+
+    Rectangle unpauseGame = (Rectangle) {
+        .x = 150.0f,
+        .y = 225.0f,
+        .width = 200.0f,
+        .height = 50.0f
+    };
+
+    char mouseOverUnpause = IsMouseOverBox(state->cam, unpauseGame);
+
+    Color haze = (Color) {
+        .r = 0,
+        .g = 0,
+        .b = 0,
+        .a = 100
+    };
+
+    DrawRectangle(0, 0, 500, 500, haze);
+
+    DrawTextBox(
+            unpauseGame,
+            "Paused (resume)",
+            20.0f,
+            mouseOverUnpause ? MAROON : DARKGRAY,
+            mouseOverUnpause ? WHITE : RAYWHITE
+            );
+
+    if (mouseOverUnpause && IsMouseButtonPressed(MOUSE_LEFT_BUTTON))
+        SetGameScreen(state, IN_GAME);
+
+    KeybindPoll(&state->pauseKey);
+    if (IS_DOWN(state->pauseKey.keyinfo))
+    {
+        KeybindReset(&state->pauseKey);
+        SetGameScreen(state, IN_GAME_PAUSED);
+    }
+    KeybindReset(&state->pauseKey);
 }
 
 /* screen functions end */
