@@ -81,6 +81,7 @@ typedef struct EnemySpawner {
 
 typedef enum GameScreen {
     MAIN_MENU,
+    KEYBINDS_MENU,
     IN_GAME,
     IN_GAME_PAUSED
 } GameScreen;

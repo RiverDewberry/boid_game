@@ -17,7 +17,7 @@ BoidSwarmer BoidSwarmerInit(GameState * state)
 
     retval.maxBoids = 40;
     retval.damage = 1;
-    retval.spawnRate = 150;
+    retval.spawnRate = 90;
     retval.timeSinceLastSpawn = 0;
 
     retval.scaleFactor = 3.0f;
@@ -62,8 +62,8 @@ void BoidSwarmerDraw(GameState * state, BoidSwarmer * swarmer)
         .height = 15.0f
     };
 
-    DrawRectangleRec(r1, GRAY);
-    DrawRectangleRec(r2, GRAY);
+    DrawRectangleRec(r1, IsKeyDown(state->shootKey.key) ? BLUE : GRAY);
+    DrawRectangleRec(r2, IsKeyDown(state->shootKey.key) ? BLUE : GRAY);
 }
 
 void BoidSwarmerTick(GameState * state, BoidSwarmer * swarmer)
@@ -75,7 +75,7 @@ void BoidSwarmerTick(GameState * state, BoidSwarmer * swarmer)
     {
         swarmer->timeSinceLastSpawn++;
         
-        if (swarmer->timeSinceLastSpawn == swarmer->spawnRate)
+        if (swarmer->timeSinceLastSpawn >= swarmer->spawnRate && IS_DOWN(state->shootKey.keyinfo))
         {
             BoidEntityInitParams initParams;
             initParams.maxRadialAcc = 1.5f;
@@ -105,11 +105,6 @@ void BoidSwarmerTick(GameState * state, BoidSwarmer * swarmer)
 
     swarmer->velocity.x = 0.0f;
     swarmer->velocity.y = 0.0f;
-
-    if (IS_PRESSED(state->shootKey.keyinfo))
-    {
-        swarmer->r = 0.0f;
-    }
 
     if (IS_DOWN(state->shootKey.keyinfo))
     {

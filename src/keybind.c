@@ -1,4 +1,5 @@
 #include "keybind.h"
+#include "improvedGetKeyName.h"
 
 #include <raylib.h>
 
@@ -12,11 +13,12 @@ Keybind KeybindInit(int key)
 
 char KeybindRebind(Keybind * bind)
 {
-    char key = GetKeyPressed();
+    int key = GetKeyPressed();
 
     if (key != 0)
     {
         bind->key = key;
+        return 1;
     }
 
     return 0;
@@ -24,7 +26,7 @@ char KeybindRebind(Keybind * bind)
 
 const char * KebindGetBindName(Keybind * bind)
 {
-    return GetKeyName(bind->key);
+    return GetKeyString(bind->key);
 }
 
 void KeybindPoll(Keybind * bind)

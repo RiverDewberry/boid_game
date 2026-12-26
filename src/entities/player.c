@@ -50,12 +50,12 @@ void PlayerDraw(GameState * state, Entity player)
     DrawRectangleRec(p->area, DARKBLUE);
 
     Rectangle velocityIndicator;
-    velocityIndicator.x = p->area.x + 5.0f + p->velocity.x;
-    velocityIndicator.y = p->area.y + 5.0f + p->velocity.y;
+    velocityIndicator.x = p->area.x + 5.0f + p->velocity.x * (IsKeyDown(state->shootKey.key) ? 0.5f : 1.0f);
+    velocityIndicator.y = p->area.y + 5.0f + p->velocity.y * (IsKeyDown(state->shootKey.key) ? 0.5f : 1.0f);
     velocityIndicator.height = 10.0f;
     velocityIndicator.width = 10.0f;
 
-    DrawRectangleRec(velocityIndicator, SKYBLUE);
+    DrawRectangleRec(velocityIndicator, IsKeyDown(state->shootKey.key) ? LIGHTGRAY : SKYBLUE);
 
     WeaponDraw(state, p->weapon);
 }

@@ -26,7 +26,6 @@ void PrepareWave(GameState * state, int waveSize);
 void EndWave(GameState * state, int waveSize);
 
 void GetMainSpawningOdds(GameState * state);
-void GetBackupSpawningOdds(GameState * state);
 
 size_t GetIndexFromOdds(float * odds, size_t size);
 
@@ -66,7 +65,7 @@ void EnemySpawnerDeinit(EnemySpawner spawner)
 
 void EnemySpawnerTick(GameState * state)
 {
-    if (state->spawner.waveCounter == 0)
+    if (state->spawner.timeSinceWave == 0)
     {
         PrepareWave(state, 200);
     }
@@ -131,27 +130,11 @@ void GetMainSpawningOdds(GameState * state)
 
     if (spawner->timeSinceWave + spawner->waveCounter * 25 + spawner->roundCounter * 50 < 1000)
         spawner->spawnOdds[RUNNER_ASSASSIN] = 0.0f;
-    else spawner->spawnOdds[RUNNER_ASSASSIN] = 0.1f + 0.0002 * spawner->timeSinceWave + 0.01 * spawner->roundCounter;
+    else spawner->spawnOdds[RUNNER_ASSASSIN] = 0.02f + 0.00015 * spawner->timeSinceWave + 0.01 * spawner->roundCounter;
 
     if (spawner->timeSinceWave + spawner->waveCounter * 25 + spawner->roundCounter * 50 < 500)
         spawner->spawnOdds[RUNNER_ORBITER] = 0.0f;
     else spawner->spawnOdds[RUNNER_ORBITER] = 0.2f + 0.0002 * spawner->timeSinceWave + 0.02 * spawner->roundCounter;
-}
-
-void GetBackupSpawningOdds(GameState * state)
-{
-    EnemySpawner * spawner = &state->spawner;
-
-    spawner->spawnOdds[BASIC_RUNNER] = 0.25f + 0.0002f * spawner->timeSinceWave;
-    spawner->spawnOdds[MINI_RUNNER_SWARM] = 0.5f + 0.0005f * spawner->timeSinceWave;
-
-    if (spawner->timeSinceWave + spawner->waveCounter * 25 + spawner->roundCounter * 50 < 2500)
-        spawner->spawnOdds[RUNNER_ASSASSIN] = 0.0f;
-    else spawner->spawnOdds[RUNNER_ASSASSIN] = 0.1f + 0.0001 * spawner->timeSinceWave + 0.01 * spawner->roundCounter;
-
-    if (spawner->timeSinceWave + spawner->waveCounter * 25 + spawner->roundCounter * 50 < 100)
-        spawner->spawnOdds[RUNNER_ORBITER] = 0.0f;
-    else spawner->spawnOdds[RUNNER_ORBITER] = 0.5f + 0.001 * spawner->timeSinceWave + 0.04 * spawner->roundCounter;
 }
 
 size_t GetIndexFromOdds(float * odds, size_t size)
