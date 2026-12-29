@@ -461,7 +461,7 @@ void UpdateInGame(GameState * state)
         } else {
             char tmpbuf[64];
 
-            int currentWave = state->spawner.waveCounter + (state->spawner.roundCounter * (state->spawner.roundCounter + 1)) / 2;
+            int currentWave = 1 + state->spawner.waveCounter + (state->spawner.roundCounter * (state->spawner.roundCounter - 1)) / 2;
 
             sprintf(tmpbuf, "Wave %d starts in %d", currentWave, (-state->spawner.timeSinceWave) / 30);
             DrawText(tmpbuf, 10, 8, 20, UiAdj(BLACK));
@@ -519,7 +519,9 @@ void UpdateInGamePaused(GameState * state)
     } else {
         char tmpbuf[64];
 
-        sprintf(tmpbuf, "Wave %d starts in %d", state->spawner.waveCounter + 1, (-state->spawner.timeSinceWave) / 30);
+        int currentWave = 1 + state->spawner.waveCounter + (state->spawner.roundCounter * (state->spawner.roundCounter - 1)) / 2;
+
+        sprintf(tmpbuf, "Wave %d starts in %d", currentWave, (-state->spawner.timeSinceWave) / 30);
         DrawText(tmpbuf, 10, 8, 20, UiAdj(BLACK));
     }
 

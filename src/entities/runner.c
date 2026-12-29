@@ -45,7 +45,7 @@ Entity RunnerInit(
     r->merging = 0;
 
     r->speed = 0.0f;
-    r->theta = (float) ((float)rand()/(float)(RAND_MAX/3.141592f))*2.0f - 3.141592f;
+    r->theta = (float) ((float)rand()/(float)((float)RAND_MAX/3.141592f))*2.0f - 3.141592f;
 
     return (Entity) {
         .data = r,

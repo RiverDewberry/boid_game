@@ -68,7 +68,7 @@ Boid BoidInit(float x, float y, float maxSpeed, float linearAcc, float radAcc)
         .dx = 0.0f,
         .dy = 0.0f,
         .r = 0.0f,
-        .theta = (float) ((float)rand()/(float)(RAND_MAX/3.141592f))*2.0f - 3.141592f,
+        .theta = (float) ((float)rand()/(float)((float)RAND_MAX/3.141592f))*2.0f - 3.141592f,
         .maxSpeed = maxSpeed,
         .maxLinearAcc = linearAcc,
         .maxRadialAcc = radAcc};

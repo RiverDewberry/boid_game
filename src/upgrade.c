@@ -31,7 +31,7 @@ void GetUpgrades(GameState *state, Upgrade *out, size_t count)
             sum += upgradeOdds[j];
         }
 
-        float random = (float) ((float)rand()/(float)(RAND_MAX/sum));
+        float random = (float) ((float)rand()/(float)((float)RAND_MAX/sum));
 
         for (size_t j = 0; j < 8; j++)
         {

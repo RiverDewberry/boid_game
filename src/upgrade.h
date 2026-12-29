@@ -30,7 +30,7 @@ static const char * UpgradeNames[8] = {
 
 static const char * UpgradeDescriptions[8] = {
     "increase player max health",
-    "increase player regen",
+    "increase player health regen",
     "increase the health of\nboids in your swarm",
     "increase the regen of\nboids in your swarm",
     "increase the speed of\nboids in your swarm",

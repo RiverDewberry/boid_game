@@ -162,7 +162,7 @@ size_t GetIndexFromOdds(float * odds, size_t size)
         sum += odds[i];
     }
 
-    float random = (float) ((float)rand()/(float)(RAND_MAX/sum));
+    float random = (float) ((float)rand()/(float)((float)RAND_MAX/sum));
 
     for (size_t i = 0; i < size; i++)
     {
@@ -289,7 +289,7 @@ void SpawnRunnerOrbiter(GameState * state)
 
 Vector2 GetSpawnCoords(GameState * state, float dist, float * theta)
 {
-    *theta = (float) ((float)rand()/(float)(RAND_MAX/3.141592f))*2.0f - 3.141592f;
+    *theta = (float) ((float)rand()/(float)((float)RAND_MAX/3.141592f))*2.0f - 3.141592f;
 
     return (Vector2) {
         .x = cosf(*theta) * dist + 250.0f,
