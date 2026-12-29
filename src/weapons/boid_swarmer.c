@@ -20,7 +20,7 @@ BoidSwarmer BoidSwarmerInit(GameState * state)
     retval.size = 1.0f;
     retval.speed = 1.0f;
     retval.regen = 1.0f;
-    retval.spawnRate = 125;
+    retval.spawnRate = 180;
     retval.timeSinceLastSpawn = 0;
 
     retval.scaleFactor = 3.0f;
@@ -42,7 +42,7 @@ BoidSwarmer BoidSwarmerInit(GameState * state)
     return retval;
 }
 
-void BoidSwarmerDenit(BoidSwarmer swarmer)
+void BoidSwarmerDeinit(BoidSwarmer swarmer)
 {
     KillEntity(EntityRefToPtr(swarmer.sim), 0);
 }
@@ -77,6 +77,11 @@ void BoidSwarmerTick(GameState * state, BoidSwarmer * swarmer)
     if (sim->boidCount != swarmer->maxBoids)
     {
         swarmer->timeSinceLastSpawn++;
+
+        if (sqrtf(p->velocity.x*p->velocity.x+p->velocity.y*p->velocity.y) < 2.0f)
+        {
+            swarmer->timeSinceLastSpawn++;
+        }
         
         if (swarmer->timeSinceLastSpawn >= swarmer->spawnRate /*&& IS_DOWN(state->shootKey.keyinfo)*/)
         {

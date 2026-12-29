@@ -56,7 +56,10 @@ void PlayerDraw(GameState * state, Entity player)
     velocityIndicator.height = 10.0f;
     velocityIndicator.width = 10.0f;
 
-    DrawRectangleRec(velocityIndicator, /*IsKeyDown(state->shootKey.key) ? LIGHTGRAY : */SKYBLUE);
+    float speed = sqrtf(p->velocity.x*p->velocity.x+p->velocity.y*p->velocity.y);
+
+    //DrawRectangleRec(velocityIndicator, /*IsKeyDown(state->shootKey.key) ? LIGHTGRAY : */SKYBLUE);
+    DrawRectangleRec(velocityIndicator, (speed > 2.0f) ? LIGHTGRAY : SKYBLUE);
 
     WeaponDraw(state, p->weapon);
 }

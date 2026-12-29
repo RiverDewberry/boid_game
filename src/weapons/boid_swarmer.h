@@ -25,7 +25,7 @@ typedef struct BoidSwarmer {
 } BoidSwarmer;
 
 BoidSwarmer BoidSwarmerInit(GameState * state);
-void BoidSwarmerDenit(BoidSwarmer swarmer);
+void BoidSwarmerDeinit(BoidSwarmer swarmer);
 
 void BoidSwarmerDraw(GameState * state, BoidSwarmer * swarmer);
 void BoidSwarmerTick(GameState * state, BoidSwarmer * swarmer);

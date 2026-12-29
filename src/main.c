@@ -18,6 +18,8 @@ void cover()
         AddBoid(&sim, BoidInit(315 * 5, 250 * 5 + i, 10 + 0.001 * i, 10, 4));
     }
 
+    HideCursor();
+
     while (!WindowShouldClose())
     {
         sim.goalX = GetMousePosition().x * 5;

@@ -30,7 +30,7 @@ void WeaponDeinit(Weapon weapon)
     {
         case BOID_SWARM:
 
-            BoidSwarmerDenit(*(BoidSwarmer *) weapon.data);
+            BoidSwarmerDeinit(*(BoidSwarmer *) weapon.data);
 
             break;
 
