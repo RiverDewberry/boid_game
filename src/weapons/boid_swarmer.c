@@ -20,7 +20,7 @@ BoidSwarmer BoidSwarmerInit(GameState * state)
     retval.size = 1.0f;
     retval.speed = 1.0f;
     retval.regen = 1.0f;
-    retval.spawnRate = 90;
+    retval.spawnRate = 125;
     retval.timeSinceLastSpawn = 0;
 
     retval.scaleFactor = 3.0f;
@@ -78,7 +78,7 @@ void BoidSwarmerTick(GameState * state, BoidSwarmer * swarmer)
     {
         swarmer->timeSinceLastSpawn++;
         
-        if (swarmer->timeSinceLastSpawn >= swarmer->spawnRate && IS_DOWN(state->shootKey.keyinfo))
+        if (swarmer->timeSinceLastSpawn >= swarmer->spawnRate /*&& IS_DOWN(state->shootKey.keyinfo)*/)
         {
             BoidEntityInitParams initParams;
             initParams.maxRadialAcc = 3.0f;
@@ -127,8 +127,8 @@ void BoidSwarmerTick(GameState * state, BoidSwarmer * swarmer)
         //swarmer->velocity.x = target.x - swarmer->sim.goalX;
         //swarmer->velocity.y = target.y - swarmer->sim.goalY;
 
-        swarmer->velocity.x = p->velocity.x;
-        swarmer->velocity.y = p->velocity.y;
+        //swarmer->velocity.x = p->velocity.x;
+        //swarmer->velocity.y = p->velocity.y;
     }
 
     sim->goalX *= swarmer->scaleFactor;
@@ -144,8 +144,12 @@ void BoidSwarmerMove(GameState * state, BoidSwarmer * swarmer, float dt)
     //swarmer->sim.goalX += swarmer->velocity.x * dt * 0.45f;
     //swarmer->sim.goalY += swarmer->velocity.y * dt * 0.45f;
 
-    sim->goalX += swarmer->velocity.x * dt * 3.5f;
-    sim->goalY += swarmer->velocity.y * dt * 3.5f;
+    //sim->goalX += swarmer->velocity.x * dt * 3.5f;
+    //sim->goalY += swarmer->velocity.y * dt * 3.5f;
+
+    Vector2 mousePos = GetScreenToWorld2D(GetMousePosition(), state->cam);
+    sim->goalX = mousePos.x;
+    sim->goalY = mousePos.y;
 
     ((PlayerData *) EntityRefToPtr(state->playerRef)->data)->area.x -= swarmer->velocity.x * dt;
     ((PlayerData *) EntityRefToPtr(state->playerRef)->data)->area.y -= swarmer->velocity.y * dt;

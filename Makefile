@@ -32,6 +32,6 @@ web:
 	rm -rf webbuild
 	mkdir webbuild
 	cp -r assets webbuild
-	emcc -o webbuild/index.html ${SRC} -Os -Wall ./libraylib.web.a -I. -I./raylib.h -L. -L./libraylib.web.a -s USE_GLFW=3 -s ASYNCIFY --shell-file ./minshell.html -DPLATFORM_WEB --embed-file assets
+	emcc -o webbuild/index.html ${SRC} -Os -Wall ./libraylib.web.a -I. -I./raylib.h -L. -L./libraylib.web.a -s USE_GLFW=3 -s ASYNCIFY --shell-file ./minshell.html -DPLATFORM_WEB
 	rm -f webgame.zip
 	zip webgame.zip ./webbuild/*

@@ -310,25 +310,25 @@ void UpdateKeybinds(GameState * state)
 {
     DrawText("Keybinds", 20, 50, 20, BLACK);
 
-    char * bindNames[6] = {
+    char * bindNames[5] = {
         "move up:",
         "move down:",
         "move left:",
         "move right:",
-        "use weapon:",
+        //"use weapon:",
         "pause:",
     };
 
-    Keybind * binds[6] = {
+    Keybind * binds[5] = {
         &state->upKey,
         &state->downKey,
         &state->leftKey,
         &state->rightKey,
-        &state->shootKey,
+        //&state->shootKey,
         &state->pauseKey,
     };
 
-    for (int i = 0; i < 6; i++)
+    for (int i = 0; i < 5; i++)
     {
         DrawText(bindNames[i], 20, 90 + 30 * i, 20, BLACK);
 
