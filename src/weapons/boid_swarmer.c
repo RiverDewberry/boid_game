@@ -16,7 +16,10 @@ BoidSwarmer BoidSwarmerInit(GameState * state)
     BoidSwarmer retval;
 
     retval.maxBoids = 40;
-    retval.damage = 1;
+    retval.damage = 1.0f;
+    retval.size = 1.0f;
+    retval.speed = 1.0f;
+    retval.regen = 1.0f;
     retval.spawnRate = 90;
     retval.timeSinceLastSpawn = 0;
 
@@ -78,12 +81,13 @@ void BoidSwarmerTick(GameState * state, BoidSwarmer * swarmer)
         if (swarmer->timeSinceLastSpawn >= swarmer->spawnRate && IS_DOWN(state->shootKey.keyinfo))
         {
             BoidEntityInitParams initParams;
-            initParams.maxRadialAcc = 1.5f;
-            initParams.maxLinearAcc = 2.5f;
-            initParams.maxSpeed = 15.0f;
-            initParams.dims.x = 4.0f;
-            initParams.dims.y = 4.0f;
-            initParams.health = 5.0f;
+            initParams.maxRadialAcc = 3.0f;
+            initParams.maxLinearAcc = 5.0f;
+            initParams.maxSpeed = 15.0f * swarmer->speed;
+            initParams.dims.x = 4.0f * swarmer->size;
+            initParams.dims.y = 4.0f * swarmer-> size;
+            initParams.health = 3.5f * swarmer->damage;
+            initParams.regen = 0.001f * swarmer->regen;
             initParams.scaleFactor = swarmer->scaleFactor;
 
             Vector2 playerCenter;

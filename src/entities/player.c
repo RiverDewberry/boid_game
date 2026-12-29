@@ -25,6 +25,7 @@ Entity PlayerInit(GameState * state)
 
     player->health = 25.0f;
     player->maxHealth = 25.0f;
+    player->regen = 0.001f;
 
     player->weapon = WeaponInit(state, BOID_SWARM);
 
@@ -77,6 +78,9 @@ void PlayerMove(GameState * state, Entity * player, float dt)
 void PlayerTick(GameState * state, Entity * player)
 {
     PlayerData * p = (PlayerData *) player->data;
+
+    p->health += p->regen;
+    if (p->health > p->maxHealth) p->health = p->maxHealth;
 
     float speed = sqrtf(
             p->velocity.x * p->velocity.x +

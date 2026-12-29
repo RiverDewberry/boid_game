@@ -159,7 +159,6 @@ void UpdateGameState(GameState * gameState, float * timeCounter, float dt)
         return;
     }
 
-
     LOOP_OVER_ENTITY_BUFFER_ALIVE(gameState->playerTeam)
         EntityMove(gameState, gameState->playerTeam.entities + index, timeUntilNewTick);
 
@@ -187,6 +186,13 @@ void UpdateGameState(GameState * gameState, float * timeCounter, float dt)
 
     EnemySpawnerUpdateDeaths(gameState);
 
+    dt -= timeUntilNewTick;
+    *timeCounter = dt;
+
+    if (dt == 0.0f) return;
+
+    EnemySpawnerTick(gameState);
+
     LOOP_OVER_ENTITY_BUFFER_ALIVE(gameState->playerTeam)
         EntityTick(gameState, gameState->playerTeam.entities + index);
 
@@ -194,11 +200,6 @@ void UpdateGameState(GameState * gameState, float * timeCounter, float dt)
         EntityTick(gameState, gameState->enemyTeam.entities + index);
 
     ResetGameStatePolls(gameState);
-
-    dt -= timeUntilNewTick;
-    *timeCounter = dt;
-
-    if (dt == 0.0f) return;
 
     LOOP_OVER_ENTITY_BUFFER_ALIVE(gameState->playerTeam)
         EntityMove(gameState, gameState->playerTeam.entities + index, dt);

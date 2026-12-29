@@ -14,6 +14,7 @@ typedef struct PlayerData {
 
     float health;
     float maxHealth;
+    float regen;
 
     Weapon weapon;
 } PlayerData;

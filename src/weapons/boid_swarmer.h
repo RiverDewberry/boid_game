@@ -10,7 +10,12 @@ typedef struct BoidSwarmer {
     size_t maxBoids;
     int timeSinceLastSpawn;
     int spawnRate;
-    int damage;
+
+    // boid stats
+    float damage;
+    float speed;
+    float size;
+    float regen;
 
     float scaleFactor;
     float theta;

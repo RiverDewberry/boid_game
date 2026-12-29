@@ -44,6 +44,8 @@ Entity BoidEntityInit(
             params.maxRadialAcc);
 
     b->health = params.health;
+    b->maxHealth = params.health;
+    b->regen = params.regen;
     b->swarm = swarm;
     b->scaleFactor = params.scaleFactor;
 
@@ -67,6 +69,9 @@ void BoidEntityDeinit(Entity entity)
 void BoidEntityTick(GameState * state, Entity * boid)
 {
     BoidEntityData * b = (BoidEntityData *) boid->data;
+
+    b->health += b->regen;
+    if (b->health > b->maxHealth) b->health = b->maxHealth;
 
     if(EntityRefToPtr(b->swarm)->isDead != 0)
     {

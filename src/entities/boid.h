@@ -12,6 +12,8 @@ typedef struct BoidEntityData {
     float scaleFactor;
 
     float health;
+    float maxHealth;
+    float regen;
 
     size_t index;
     EntityRef swarm;
@@ -22,6 +24,7 @@ typedef struct BoidEntityInitParams {
     float maxLinearAcc;
     float maxRadialAcc;
     float health;
+    float regen;
     float scaleFactor;
     Vector2 dims;
 } BoidEntityInitParams;

@@ -83,7 +83,9 @@ typedef enum GameScreen {
     MAIN_MENU,
     KEYBINDS_MENU,
     IN_GAME,
-    IN_GAME_PAUSED
+    IN_GAME_PAUSED,
+    DEATH_SCREEN,
+    UPGRADE_SCREEN
 } GameScreen;
 
 typedef struct GameState {

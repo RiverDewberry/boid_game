@@ -158,7 +158,8 @@ void BoidSimTick(BoidSim * sim)
 
         float centerX = sim->boids[index].x;
         float centerY = sim->boids[index].y;
-        float localTheta = sim->boids[index].oldTheta;
+        float localThetaX = cosf(sim->boids[index].oldTheta);
+        float localThetaY = sinf(sim->boids[index].oldTheta);
         int nearbyBoids = 0;
 
         for (
@@ -186,7 +187,8 @@ void BoidSimTick(BoidSim * sim)
             {
                 centerX += sim->boids[jndex].x;
                 centerY += sim->boids[jndex].y;
-                localTheta += sim->boids[jndex].oldTheta;
+                localThetaX += cosf(sim->boids[jndex].oldTheta);
+                localThetaY += sinf(sim->boids[jndex].oldTheta);
                 nearbyBoids++;
             }
         }
@@ -200,13 +202,14 @@ void BoidSimTick(BoidSim * sim)
                     0.15f / nearbyBoids
                     );
 
-            localTheta /= nearbyBoids;
-
-            SteerBoidTowardsAngle(
-                    sim->boids + index,
-                    localTheta,
-                    0.075f * sim->boids[index].maxRadialAcc
-                    );
+            if (localThetaX != 0.0f || localThetaY != 0.0f)
+            {
+                SteerBoidTowardsAngle(
+                        sim->boids + index,
+                        atan2f(localThetaY, localThetaX),
+                        0.075f * sim->boids[index].maxRadialAcc
+                        );
+            }
         }
     }
 }
